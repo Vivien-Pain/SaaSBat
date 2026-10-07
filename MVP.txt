@@ -1,0 +1,23 @@
+MVP
+
+Inscription et connexion : Création du compte pour le responsable.
+
+Profil Entreprise : Étape obligatoire pour renseigner les informations légales (SIRET, raison sociale, adresse) afin de débloquer la génération des devis.
+
+Dossier chantier : Renseignement des informations du client et téléchargement de la photo.
+
+Saisie détaillée des cotes : Champs pour entrer les dimensions, incluant des caractéristiques précises de l'environnement (type de mur, état du support, spécificités).
+
+Système d'ouvrages (Kits) : Base de données liant une tâche à ses composants (exemple : 1m² de cloison = X plaques de plâtre + Y rails + Z vis + temps de pose).
+
+Génération des calculs : Calcul automatique de tout le matériel et de la main-d'œuvre en fonction des cotes et des caractéristiques des murs.
+
+Devis PDF détaillé : Document final intégrant automatiquement les informations de l'entreprise (SIRET), les coordonnées du client, le détail des fournitures et le prix total.
+
+N.T.H
+
+Bon de commande séparé : Génération d'une liste de courses (uniquement les matériaux et quantités) à exporter pour le fournisseur.
+
+Outil de dessin web : Interface pour annoter les cotes et tracer des lignes directement sur la photo du chantier.
+
+Actualisation des tarifs : Connexion à une API JSON pour mettre à jour automatiquement le prix des matériaux de base dans les kits
