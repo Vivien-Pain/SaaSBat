@@ -1,6 +1,6 @@
 MVP
 
-Inscription et connexion : Création du compte pour le responsable.
+Inscription et connexion : Création du compte pour le responsable. Fait 
 
 Profil Entreprise : Étape obligatoire pour renseigner les informations légales (SIRET, raison sociale, adresse) afin de débloquer la génération des devis.
 

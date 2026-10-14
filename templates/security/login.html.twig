@@ -9,6 +9,7 @@
     </aside>
     <main class="grid place-items-center px-6 py-11 sm:px-[8%]"><div class="w-full max-w-[475px]">
         <form method="post">
+            {% for message in app.flashes('warning') %}<div class="mb-5 rounded-[10px] bg-[#fff4d6] px-4 py-3 text-sm text-[#6f4d00]">{{ message }}</div>{% endfor %}
             {% if error %}<div class="mb-5 text-sm text-red-700">{{ error.messageKey|trans(error.messageData, 'security') }}</div>{% endif %}
             <h1 class="font-display text-[38px] font-bold leading-tight tracking-[-.8px]">Connexion</h1><p class="mb-10 mt-2 text-lg text-muted">Accédez à vos dossiers chantiers</p>
             <div class="mb-5"><label class="mb-2 block text-[15px] font-semibold text-[#3f332a]" for="username">Email</label><input class="h-14 w-full rounded-[10px] border border-line bg-white px-4 focus:border-brand focus:ring-4 focus:ring-brand/10" type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus></div>
