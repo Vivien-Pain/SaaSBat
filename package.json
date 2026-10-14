@@ -3,10 +3,6 @@
   "version": "1.0.0",
   "description": "docker compose up -d 127.0.0.1:80  127.0.0.1:8080",
   "main": "index.js",
-  "scripts": {
-    "build:css": "tailwindcss -i ./assets/styles/app.css -o ./public/build/app.css --minify",
-    "watch:css": "tailwindcss -i ./assets/styles/app.css -o ./public/build/app.css --watch"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Vivien-Pain/SaaSBat.git"
@@ -17,9 +13,5 @@
   "bugs": {
     "url": "https://github.com/Vivien-Pain/SaaSBat/issues"
   },
-  "homepage": "https://github.com/Vivien-Pain/SaaSBat#readme",
-  "devDependencies": {
-    "@tailwindcss/cli": "^4.3.3",
-    "tailwindcss": "^4.3.3"
-  }
+  "homepage": "https://github.com/Vivien-Pain/SaaSBat#readme"
 }

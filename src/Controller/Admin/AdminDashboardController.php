@@ -27,5 +27,9 @@ class AdminDashboardController extends AbstractDashboardController
         yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
         yield MenuItem::linkTo(UserCrudController::class, 'Utilisateurs', 'fa fa-users');
         yield MenuItem::linkTo(CompanyCrudController::class, 'Entreprises', 'fa fa-building');
+        yield MenuItem::linkTo(ClientCrudController::class, 'Clients', 'fa fa-address-book');
+        yield MenuItem::linkTo(ProjectCrudController::class, 'Chantiers', 'fa fa-hard-hat');
+        yield MenuItem::linkTo(ZoneCrudController::class, 'Zones', 'fa fa-layer-group');
+        yield MenuItem::linkTo(PhotoCrudController::class, 'Photos', 'fa fa-camera');
     }
 }

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nouveau chantier - SpeedBat{% endblock %}
+{% block body %}
+<div class="app-shell">{{ component('Sidebar') }}<main class="form-page"><div class="form-container">
+    <a class="back-link" href="{{ path('app_projects') }}">← Retour aux chantiers</a>
+    <div class="form-heading"><p class="eyebrow">Nouveau dossier</p><h1>Créer un chantier</h1><p>Commence par choisir le client et donner un nom au chantier.</p></div>
+    {{ form_errors(form, {'attr': {'class': 'form-errors'}}) }}
+    {{ form_start(form, {'attr': {'class': 'form-card'}}) }}
+        {{ component('form_field', { field: form.name }) }}{{ component('form_field', { field: form.client }) }}{{ component('form_field', { field: form.status }) }}
+        <div class="form-actions"><a class="button-secondary" href="{{ path('app_projects') }}">Annuler</a><button class="button-primary" type="submit">Créer le chantier</button></div>
+    {{ form_end(form) }}
+    <p class="auth-footer-link">Pas encore de client ? <a href="{{ path('app_client_new') }}">Ajouter un client</a></p>
+</div></main></div>
+{% endblock %}

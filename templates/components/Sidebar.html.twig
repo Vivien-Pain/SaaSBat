@@ -1,29 +1,29 @@
-<aside class="flex w-[276px] shrink-0 flex-col bg-brand px-4 py-9 text-white max-md:w-[76px] max-md:px-2.5">
-    <div class="max-md:hidden">{{ component('Brand') }}</div>
-    <div class="mx-2 hidden font-display text-[28px] font-bold max-md:block">S</div>
+<aside class="app-sidebar">
+    <div class="sidebar-brand">{{ component('Brand') }}</div>
+    <div class="sidebar-brand-short">S</div>
 
-    <nav class="mt-12 grid gap-2">
-        <a class="flex items-center gap-3.5 rounded-lg px-3 py-3.5 font-semibold {{ app.request.attributes.get('_route') == 'app_home' ? 'bg-white/10 text-white ring-1 ring-white/10' : 'text-[#b5c6ee] hover:bg-white/10' }} max-md:justify-center max-md:px-0" href="{{ path('app_home') }}">
-            <span class="text-xl">⌂</span><span class="max-md:hidden">Chantiers</span>
+    <nav class="sidebar-nav">
+        <a class="sidebar-link {{ app.request.attributes.get('_route') starts with 'app_project' or app.request.attributes.get('_route') == 'app_home' ? 'is-active' : '' }}" href="{{ path('app_projects') }}">
+            <span class="sidebar-icon">⌂</span><span class="sidebar-label">Chantiers</span>
         </a>
-        <a class="flex items-center gap-3.5 rounded-lg px-3 py-3.5 font-semibold text-[#b5c6ee] hover:bg-white/10 max-md:justify-center max-md:px-0" href="#">
-            <span class="text-xl">♧</span><span class="max-md:hidden">Clients</span>
+        <a class="sidebar-link {{ app.request.attributes.get('_route') starts with 'app_client' ? 'is-active' : '' }}" href="{{ path('app_clients') }}">
+            <span class="sidebar-icon">♧</span><span class="sidebar-label">Clients</span>
         </a>
-        <a class="flex items-center gap-3.5 rounded-lg px-3 py-3.5 font-semibold text-[#b5c6ee] hover:bg-white/10 max-md:justify-center max-md:px-0" href="#">
-            <span class="text-xl">◇</span><span class="max-md:hidden">Kits d'ouvrages</span>
-        </a>
+        <span class="sidebar-link sidebar-link-disabled" title="Fonctionnalité bientôt disponible" aria-disabled="true">
+            <span class="sidebar-icon">◇</span><span class="sidebar-label">Kits d'ouvrages</span>
+        </span>
     </nav>
 
     {% if app.user %}
-        <details class="group relative mt-auto border-t border-white/10 pt-5">
-            <summary class="flex cursor-pointer list-none items-center gap-3 px-2 marker:hidden">
-                <span class="grid h-9.5 w-[38px] shrink-0 place-items-center rounded-full bg-[#4965a3] text-xs font-bold">{{ app.user.name|default('U')|slice(0, 2)|upper }}</span>
-                <span class="max-md:hidden"><strong class="block text-sm">{{ app.user.name }}</strong><small class="text-[#9bb0df]">{{ app.user.company ? app.user.company.name : '' }}</small></span>
-                <span class="ml-auto text-[#9bb0df] max-md:hidden">⌄</span>
+        <details class="sidebar-account">
+            <summary>
+                <span class="account-avatar">{{ app.user.name|default('U')|slice(0, 2)|upper }}</span>
+                <span class="account-copy"><strong>{{ app.user.name }}</strong><small>{{ app.user.company ? app.user.company.name : '' }}</small></span>
+                <span class="account-chevron">⌄</span>
             </summary>
-            <div class="absolute bottom-14 left-0 w-full rounded-lg bg-white p-2 shadow-xl max-md:left-14 max-md:w-48">
-                <a class="block rounded px-3 py-2 text-sm text-brand hover:bg-cream" href="{{ path('app_profile') }}">Modifier mon profil</a>
-                <a class="block rounded px-3 py-2 text-sm text-brand hover:bg-cream" href="{{ path('app_logout') }}">Se déconnecter</a>
+            <div class="account-menu">
+                <a href="{{ path('app_profile') }}">Modifier mon profil</a>
+                <a href="{{ path('app_logout') }}">Se déconnecter</a>
             </div>
         </details>
     {% endif %}
