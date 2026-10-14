@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier mon profil - SpeedBat{% endblock %}
+{% block body %}
+<div class="flex min-h-screen">
+    <aside class="flex w-[276px] shrink-0 flex-col bg-brand px-4 py-9 text-white max-md:w-[76px] max-md:px-2.5">
+        <div class="max-md:hidden">{{ component('Brand') }}</div>
+        <div class="mx-2 hidden font-display text-[28px] font-bold max-md:block">S</div>
+
+        <nav class="mt-12 grid gap-2">
+            <a class="flex items-center gap-3.5 rounded-lg px-3 py-3.5 font-semibold text-[#b5c6ee] hover:bg-white/10 max-md:justify-center max-md:px-0" href="{{ path('app_home') }}"><span class="text-xl">⌂</span><span class="max-md:hidden">Chantiers</span></a>
+            <a class="flex items-center gap-3.5 rounded-lg px-3 py-3.5 font-semibold text-[#b5c6ee] hover:bg-white/10 max-md:justify-center max-md:px-0" href="#"><span class="text-xl">♧</span><span class="max-md:hidden">Clients</span></a>
+            <a class="flex items-center gap-3.5 rounded-lg px-3 py-3.5 font-semibold text-[#b5c6ee] hover:bg-white/10 max-md:justify-center max-md:px-0" href="#"><span class="text-xl">◇</span><span class="max-md:hidden">Kits d'ouvrages</span></a>
+        </nav>
+
+        {% if app.user %}
+            <details class="group relative mt-auto border-t border-white/10 pt-5">
+                <summary class="flex cursor-pointer list-none items-center gap-3 px-2 marker:hidden">
+                    <span class="grid h-9.5 w-[38px] shrink-0 place-items-center rounded-full bg-[#4965a3] text-xs font-bold">{{ app.user.name|default('U')|slice(0, 2)|upper }}</span>
+                    <span class="max-md:hidden"><strong class="block text-sm">{{ app.user.name }}</strong><small class="text-[#9bb0df]">{{ app.user.company ? app.user.company.name : '' }}</small></span>
+                    <span class="ml-auto text-[#9bb0df] max-md:hidden">⌄</span>
+                </summary>
+                <div class="absolute bottom-14 left-0 w-full rounded-lg bg-white p-2 shadow-xl max-md:left-14 max-md:w-48">
+                    <a class="block rounded px-3 py-2 text-sm text-brand hover:bg-cream" href="{{ path('app_profile') }}">Modifier mon profil</a>
+                    <a class="block rounded px-3 py-2 text-sm text-brand hover:bg-cream" href="{{ path('app_logout') }}">Se déconnecter</a>
+                </div>
+            </details>
+        {% endif %}
+    </aside>
+
+    <main class="min-w-0 flex-1 px-[4%] py-12 max-md:px-6 max-md:py-8">
+        <div style="max-width:700px;">
+            <h1 class="font-display text-[38px] font-bold leading-tight max-md:text-3xl">Modifier mon profil</h1>
+            <p class="mt-2 text-lg text-muted">Modifiez vos informations personnelles.</p>
+
+            {% for message in app.flashes('success') %}
+                <p class="mt-6 rounded-lg bg-green-100 px-4 py-3 text-sm text-green-800">{{ message }}</p>
+            {% endfor %}
+
+            {{ form_errors(profileForm, {'attr': {'class': 'mt-7 text-sm text-red-700'}}) }}
+            {{ form_start(profileForm, {
+                'action': path('app_profile_update'),
+                'method': 'POST'
+            }) }}
+                <section class="mt-10 rounded-2xl border border-line bg-white p-7 shadow-sm max-md:p-5">
+                    <h2 class="mb-6 text-sm font-bold uppercase tracking-[.08em] text-brand">Informations du profil</h2>
+                    <div class="grid gap-x-5 md:grid-cols-2">
+                        {{ component('form_field', { field: profileForm.name }) }}
+                        {{ component('form_field', { field: profileForm.email }) }}
+                    </div>
+                </section>
+
+                <button class="mt-6 h-14 w-full rounded-[10px] bg-brand px-7 font-bold text-white shadow-lg shadow-brand/15 hover:bg-brand-dark" type="submit">Enregistrer</button>
+            {{ form_end(profileForm) }}
+        </div>
+    </main>
+</div>
+{% endblock %}

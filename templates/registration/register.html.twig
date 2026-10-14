@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Créer un compte - SpeedBat{% endblock %}
+{% block body %}
+<main class="grid min-h-screen place-items-center px-6 py-11 sm:px-[7%]">
+    <div class="w-full max-w-140">
+        {{ component('Brand') }}
+        <h1 class="mt-13.5 font-display text-[38px] font-bold leading-tight tracking-[-.8px]">Créer un compte</h1>
+        <p class="mb-7 mt-2 text-lg text-muted">Vous configurerez votre entreprise juste après.</p>
+        {{ form_errors(registrationForm, {'attr': {'class': 'mb-5 text-sm text-red-700'}}) }}
+        {{ form_start(registrationForm, {'attr': {'class': 'grid grid-cols-1 gap-x-5 md:grid-cols-2'}}) }}
+            {{ component('form_field', { field: registrationForm.name }) }}
+            {{ component('form_field', { field: registrationForm.email }) }}
+            {{ component('form_field', { field: registrationForm.companyName }) }}
+            {{ component('form_field', { field: registrationForm.siret }) }}
+            <div class="md:col-span-2">{{ component('form_field', { field: registrationForm.plainPassword }) }}</div>
+            <div class="mb-6 flex items-center gap-2 text-sm text-muted md:col-span-2">{{ form_widget(registrationForm.agreeTerms, {'attr': {'class': 'accent-brand'}}) }}{{ form_label(registrationForm.agreeTerms) }}</div>
+            <div class="md:col-span-2">{{ component('Button', { type: 'submit', label: 'Créer mon compte →' }) }}</div>
+        {{ form_end(registrationForm) }}
+        <p class="mt-7 text-center text-muted">Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+    </div>
+</main>
+{% endblock %}

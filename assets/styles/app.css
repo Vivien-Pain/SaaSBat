@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+    --color-brand: #203d8d;
+    --color-brand-dark: #183277;
+    --color-cream: #f8f5ef;
+    --color-ink: #101010;
+    --color-muted: #a47c5b;
+    --color-line: #e8d8c3;
+    --color-gold: #f5cb7e;
+    --font-sans: "DM Sans", Arial, sans-serif;
+    --font-display: Fraunces, Georgia, serif;
+}
+
+@layer base {
+    body { @apply m-0 bg-cream text-ink font-sans; }
+    a { @apply font-semibold text-brand no-underline; }
+    input { @apply outline-none; }
+}
