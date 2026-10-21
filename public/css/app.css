@@ -319,6 +319,97 @@ p {
     margin-top: 48px;
 }
 
+.project-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 36px;
+}
+
+.project-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 88px;
+    padding: 14px 22px 14px 26px;
+    border: 1px solid var(--line);
+    border-left: 4px solid #d8c09b;
+    border-radius: 15px;
+    color: var(--ink);
+    background: #fff;
+    box-shadow: 0 3px 9px rgba(35, 55, 100, .04);
+}
+
+.project-row:hover {
+    color: var(--ink);
+    box-shadow: 0 8px 18px rgba(35, 55, 100, .1);
+    transform: translateY(-1px);
+}
+
+.project-row-completed {
+    border-left-color: #168443;
+}
+
+.project-row-in_progress {
+    border-left-color: var(--brand);
+}
+
+.project-row-icon {
+    display: grid;
+    flex: 0 0 46px;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: #806c58;
+    background: #fbf8f2;
+    font-size: 22px;
+}
+
+.project-row-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.project-row-copy strong {
+    font-size: 17px;
+}
+
+.project-row-copy small {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.project-status {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.project-status-completed {
+    color: #08783d;
+    background: #d9f9e5;
+}
+
+.project-status-in_progress {
+    color: var(--brand);
+    background: var(--blue-soft);
+}
+
+.project-status-draft {
+    color: #80602f;
+    background: #f7edd8;
+}
+
+.project-row-arrow {
+    color: #cfb58f;
+    font-size: 22px;
+}
+
 .client-card,
 .project-card {
     padding: 24px;
@@ -418,6 +509,93 @@ p {
     border-radius: 16px;
     background: #fff;
     box-shadow: var(--shadow);
+}
+
+.project-detail-page {
+    padding-top: 32px;
+}
+
+.project-detail-container {
+    width: min(100%, 1080px);
+}
+
+.project-info-banner {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    border: 1px solid #b9cdf5;
+    border-radius: 10px;
+    color: var(--brand);
+    background: #eef3ff;
+}
+
+.project-detail-grid {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.zone-panel,
+.zone-content .form-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(35, 55, 100, .05);
+}
+
+.zone-panel {
+    overflow: hidden;
+}
+
+.zone-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .06em;
+}
+
+.zone-add-trigger {
+    padding: 0;
+    border: 0;
+    color: var(--brand);
+    background: transparent;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.zone-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.zone-item.is-selected {
+    color: var(--brand);
+    background: #edf2ff;
+    font-weight: 700;
+}
+
+.zone-item small {
+    color: var(--muted);
+}
+
+.zone-empty {
+    padding: 16px 18px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.zone-content {
+    display: grid;
+    gap: 20px;
 }
 
 .form-field {
@@ -706,6 +884,41 @@ p {
     .card-grid {
         grid-template-columns: 1fr;
         margin-top: 32px;
+    }
+
+    .project-row {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .project-row-icon {
+        flex-basis: 38px;
+        width: 38px;
+        height: 38px;
+    }
+
+    .project-row-copy strong {
+        font-size: 14px;
+    }
+
+    .project-row-copy small {
+        overflow: hidden;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .project-status {
+        padding: 5px 8px;
+        font-size: 11px;
+    }
+
+    .project-row-arrow {
+        display: none;
+    }
+
+    .project-detail-grid {
+        grid-template-columns: 1fr;
     }
 
     .empty-state {

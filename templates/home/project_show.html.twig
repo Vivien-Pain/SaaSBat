@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ project.name }} - SpeedBat{% endblock %}
+{% block body %}
+<div class="app-shell">
+    {{ component('Sidebar') }}
+    <main class="form-page project-detail-page"><div class="form-container project-detail-container">
+        <a class="back-link" href="{{ path('app_projects') }}">← Retour aux chantiers</a>
+        <div class="form-heading"><p class="eyebrow">Dossier chantier</p><h1>{{ project.name }}</h1><p>Client : {{ project.client.fullName }}</p></div>
+        <div class="project-info-banner"><span>ⓘ</span> Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.</div>
+        <div class="project-detail-grid">
+        <aside class="zone-panel">
+            <div class="zone-panel-header"><strong>ZONES</strong><button type="button" class="zone-add-trigger" onclick="document.getElementById('zone-form').scrollIntoView()">＋ Ajouter</button></div>
+            {% for zone in project.zones %}<div class="zone-item {{ loop.first ? 'is-selected' : '' }}"><span>{{ zone.name }}</span><small>0</small></div>{% else %}<p class="zone-empty">Aucune zone ajoutée.</p>{% endfor %}
+        </aside>
+        <div class="zone-content">
+        {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
+        {% for message in app.flashes('error') %}<p class="form-errors">{{ message }}</p>{% endfor %}
+        <section class="form-card" id="zone-form">
+            <h2>Ajouter une zone</h2>
+            {{ form_start(zoneForm) }}
+                {{ component('form_field', { field: zoneForm.name }) }}
+                {{ component('form_field', { field: zoneForm.isExterior }) }}
+                <button class="button-primary" type="submit">Ajouter la zone</button>
+            {{ form_end(zoneForm) }}
+            {% if project.zones is not empty %}
+                <h3>Zones enregistrées</h3>
+                <ul>{% for zone in project.zones %}<li>{{ zone.name }}{% if zone.isExterior %} (extérieur){% endif %}</li>{% endfor %}</ul>
+            {% endif %}
+        </section>
+        <section class="form-card">
+            <h2>Ajouter une photo</h2>
+            {{ form_start(photoForm) }}
+                {{ component('form_field', { field: photoForm.file }) }}
+                <button class="button-primary" type="submit">Télécharger la photo</button>
+            {{ form_end(photoForm) }}
+            {% if project.photos is not empty %}
+                <div class="card-grid">{% for photo in project.photos %}<img src="{{ photo.filePath }}" alt="Photo du chantier" style="max-width: 100%; height: auto;">{% endfor %}</div>
+            {% endif %}
+        </section>
+        </div></div>
+    </div></main>
+</div>
+{% endblock %}

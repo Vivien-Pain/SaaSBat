@@ -1,23 +1,25 @@
-MVP
+MVP — suivi au 14/10/2026
 
-Inscription et connexion : Création du compte pour le responsable. Fait 
+Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
-Profil Entreprise : Étape obligatoire pour renseigner les informations légales (SIRET, raison sociale, adresse) afin de débloquer la génération des devis.
+## MVP
 
-Dossier chantier : Renseignement des informations du client et téléchargement de la photo.
+- [x] Inscription et connexion : création du compte pour le responsable.
+- [~] Profil entreprise : le SIRET et la raison sociale sont demandés à l'inscription. L'adresse de l'entreprise et l'écran de profil restent à compléter, puis le contrôle bloquant avant génération des devis est à ajouter.
+- [~] Dossier chantier : les clients et chantiers peuvent être créés et listés, avec ajout de zones et téléchargement de photos. Il reste à rattacher les futures prises de cotes aux zones.
+- [ ] Saisie détaillée des cotes : créer l'entité Measurement, son formulaire et son rattachement à une zone.
+- [ ] Système d'ouvrages (Kits) : créer les entités Kit, Material et KitMaterial, avec leur administration.
+- [ ] Génération des calculs : calculer les quantités de matériaux, la main-d'œuvre et les totaux à partir des cotes et des kits.
+- [ ] Devis PDF détaillé : créer Quote et QuoteLine, vérifier la présence du profil entreprise, puis générer le PDF avec les informations légales, le client, le détail et le total.
 
-Saisie détaillée des cotes : Champs pour entrer les dimensions, incluant des caractéristiques précises de l'environnement (type de mur, état du support, spécificités).
+## N.T.H. (hors MVP)
 
-Système d'ouvrages (Kits) : Base de données liant une tâche à ses composants (exemple : 1m² de cloison = X plaques de plâtre + Y rails + Z vis + temps de pose).
+- [ ] Bon de commande séparé : générer une liste exportable des matériaux et quantités.
+- [ ] Outil de dessin web : annoter les cotes et tracer des lignes directement sur la photo du chantier.
+- [ ] Actualisation des tarifs : connecter une API JSON pour mettre à jour les prix des matériaux des kits.
 
-Génération des calculs : Calcul automatique de tout le matériel et de la main-d'œuvre en fonction des cotes et des caractéristiques des murs.
+## Prochaine étape recommandée
 
-Devis PDF détaillé : Document final intégrant automatiquement les informations de l'entreprise (SIRET), les coordonnées du client, le détail des fournitures et le prix total.
-
-N.T.H
-
-Bon de commande séparé : Génération d'une liste de courses (uniquement les matériaux et quantités) à exporter pour le fournisseur.
-
-Outil de dessin web : Interface pour annoter les cotes et tracer des lignes directement sur la photo du chantier.
-
-Actualisation des tarifs : Connexion à une API JSON pour mettre à jour automatiquement le prix des matériaux de base dans les kits
+1. Générer `Measurement` avec Maker, puis ajouter le formulaire de prise de cotes.
+2. Ajouter `Kit`, `Material` et `KitMaterial` avant d'implémenter les calculs.
+3. Implémenter les calculs, puis les devis PDF.
