@@ -6,35 +6,73 @@
     <main class="form-page project-detail-page"><div class="form-container project-detail-container">
         <a class="back-link" href="{{ path('app_projects') }}">← Retour aux chantiers</a>
         <div class="form-heading"><p class="eyebrow">Dossier chantier</p><h1>{{ project.name }}</h1><p>Client : {{ project.client.fullName }}</p></div>
+        <section class="project-status-card">
+            <div>
+                <p class="eyebrow">État du chantier</p>
+                <strong class="project-current-status project-current-status-{{ project.status }}">{{ project.status == 'completed' ? 'Terminé' : (project.status == 'sent' ? 'Envoyé' : (project.status == 'in_progress' ? 'En préparation' : 'Brouillon')) }}</strong>
+            </div>
+            <form class="project-status-form" method="post" action="{{ path('app_project_status_update', {id: project.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('update_project_status_' ~ project.id) }}">
+                <label for="project-status">Modifier l’état</label>
+                <select id="project-status" name="status">
+                    <option value="draft" {{ project.status == 'draft' ? 'selected' : '' }}>Brouillon</option>
+                    <option value="in_progress" {{ project.status == 'in_progress' ? 'selected' : '' }}>En préparation</option>
+                    <option value="sent" {{ project.status == 'sent' ? 'selected' : '' }}>Envoyé</option>
+                    <option value="completed" {{ project.status == 'completed' ? 'selected' : '' }}>Terminé</option>
+                </select>
+                <button class="button-primary" type="submit">Enregistrer</button>
+            </form>
+        </section>
+        <a class="button-primary project-measurements-link" href="{{ path('app_project_measurements', {id: project.id}) }}">Saisir les cotes →</a>
         <div class="project-info-banner"><span>ⓘ</span> Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.</div>
         <div class="project-detail-grid">
         <aside class="zone-panel">
             <div class="zone-panel-header"><strong>ZONES</strong><button type="button" class="zone-add-trigger" onclick="document.getElementById('zone-form').scrollIntoView()">＋ Ajouter</button></div>
-            {% for zone in project.zones %}<div class="zone-item {{ loop.first ? 'is-selected' : '' }}"><span>{{ zone.name }}</span><small>0</small></div>{% else %}<p class="zone-empty">Aucune zone ajoutée.</p>{% endfor %}
+            {% for zone in project.zones %}<div class="zone-item {{ loop.first ? 'is-selected' : '' }}"><span>{{ zone.name }}</span><small>{{ zone.measurements|length }} cote{{ zone.measurements|length > 1 ? 's' : '' }}</small></div>{% else %}<p class="zone-empty">Aucune zone ajoutée.</p>{% endfor %}
         </aside>
         <div class="zone-content">
         {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
         {% for message in app.flashes('error') %}<p class="form-errors">{{ message }}</p>{% endfor %}
         <section class="form-card" id="zone-form">
-            <h2>Ajouter une zone</h2>
+            <div class="card-heading">
+                <div>
+                    <p class="eyebrow">Organisation du chantier</p>
+                    <h2>Ajouter une zone</h2>
+                </div>
+                <span class="card-heading-icon" aria-hidden="true">＋</span>
+            </div>
             {{ form_start(zoneForm) }}
                 {{ component('form_field', { field: zoneForm.name }) }}
-                {{ component('form_field', { field: zoneForm.isExterior }) }}
-                <button class="button-primary" type="submit">Ajouter la zone</button>
+                <div class="form-field checkbox-field">
+                    {{ form_widget(zoneForm.isExterior, { attr: { class: 'zone-checkbox' } }) }}
+                    {{ form_label(zoneForm.isExterior) }}
+                </div>
+                <div class="zone-form-actions">
+                    <button class="button-primary zone-submit" type="submit">Ajouter la zone</button>
+                </div>
             {{ form_end(zoneForm) }}
             {% if project.zones is not empty %}
-                <h3>Zones enregistrées</h3>
-                <ul>{% for zone in project.zones %}<li>{{ zone.name }}{% if zone.isExterior %} (extérieur){% endif %}</li>{% endfor %}</ul>
+                <div class="saved-zones">
+                    <h3>Zones enregistrées</h3>
+                    <ul>{% for zone in project.zones %}<li><span><strong>{{ zone.name }}</strong>{% if zone.isExterior %}<small>Extérieur</small>{% endif %}</span><form method="post" action="{{ path('app_project_zone_delete', {id: project.id, zoneId: zone.id}) }}" onsubmit="return confirm('Supprimer cette zone et ses cotes ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete_zone_' ~ zone.id) }}"><button class="button-link-danger" type="submit">Supprimer</button></form></li>{% endfor %}</ul>
+                </div>
             {% endif %}
         </section>
-        <section class="form-card">
-            <h2>Ajouter une photo</h2>
-            {{ form_start(photoForm) }}
-                {{ component('form_field', { field: photoForm.file }) }}
-                <button class="button-primary" type="submit">Télécharger la photo</button>
+        <section class="form-card photo-card">
+            <div class="card-heading">
+                <div><p class="eyebrow">Souvenirs du chantier</p><h2>Photos du chantier</h2></div>
+                <span class="card-heading-icon" aria-hidden="true">⌁</span>
+            </div>
+            {{ form_start(photoForm, {attr: {class: 'photo-upload-form'}}) }}
+                <div class="photo-upload-field">
+                    {{ form_label(photoForm.file) }}
+                    {{ form_widget(photoForm.file) }}
+                    <small>JPG, PNG ou WebP · 8 Mo maximum</small>
+                </div>
+                <button class="button-primary" type="submit">Ajouter la photo</button>
             {{ form_end(photoForm) }}
             {% if project.photos is not empty %}
-                <div class="card-grid">{% for photo in project.photos %}<img src="{{ photo.filePath }}" alt="Photo du chantier" style="max-width: 100%; height: auto;">{% endfor %}</div>
+                <div class="photo-gallery">{% for photo in project.photos %}<figure><img src="{{ photo.filePath }}" alt="Photo du chantier"><figcaption>Photo du chantier</figcaption></figure>{% endfor %}</div>
             {% endif %}
         </section>
         </div></div>

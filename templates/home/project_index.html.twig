@@ -4,13 +4,18 @@
 <div class="app-shell">
     {{ component('Sidebar') }}
     <main class="client-main"><div class="client-main-centered">
-        <header class="page-header"><div><h1 class="page-title">Mes chantiers</h1></div><a class="button-primary" href="{{ path('app_project_new') }}">＋ &nbsp; Nouveau</a></header>
+        <header class="page-header"><div><h1 class="page-title">Mes chantiers</h1></div><div class="page-header-actions"><a class="button-primary" href="{{ path('app_project_new') }}">＋ &nbsp; Nouveau</a></div></header>
         {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
         {% for message in app.flashes('error') %}<p class="form-errors">{{ message }}</p>{% endfor %}
+        <div class="project-list-filter">
+            <span class="project-list-filter-label">Afficher :</span>
+            <a class="{{ not showCompleted ? 'is-active' : '' }}" href="{{ path('app_projects') }}">Chantiers en cours</a>
+            <a class="{{ showCompleted ? 'is-active' : '' }}" href="{{ path('app_projects', {show_completed: 1}) }}">Tous les chantiers</a>
+        </div>
         {% if projects is empty %}
-            <div class="empty-state"><p class="empty-icon">⌂</p><h2>Aucun chantier pour le moment</h2><p>Crée ton premier chantier pour organiser tes zones, tes photos et tes prises de cotes.</p><a class="button-primary" href="{{ path('app_project_new') }}">Créer mon premier chantier</a></div>
+            <div class="empty-state"><p class="empty-icon">⌂</p><h2>{{ showCompleted ? 'Aucun chantier pour le moment' : 'Aucun chantier en cours' }}</h2><p>{{ showCompleted ? 'Crée ton premier chantier pour organiser tes zones, tes photos et tes prises de cotes.' : 'Les chantiers terminés sont masqués. Affiche tous les chantiers pour les retrouver.' }}</p>{% if showCompleted %}<a class="button-primary" href="{{ path('app_project_new') }}">Créer mon premier chantier</a>{% else %}<a class="button-secondary" href="{{ path('app_projects', {show_completed: 1}) }}">Afficher les chantiers terminés</a>{% endif %}</div>
         {% else %}
-            <div class="project-list">{% for project in projects %}<a class="project-row project-row-{{ project.status }}" href="{{ path('app_project_show', {id: project.id}) }}"><span class="project-row-icon">⌂</span><span class="project-row-copy"><strong>{{ project.name }}</strong><small>{{ project.client.fullName }}{% if project.client.address %} · {{ project.client.address }}{% endif %}</small></span><span class="project-status project-status-{{ project.status }}">{{ project.status == 'completed' ? 'Accepté' : (project.status == 'in_progress' ? 'Envoyé' : 'Brouillon') }}</span><span class="project-row-arrow">→</span></a>{% endfor %}</div>
+            <div class="project-list">{% for project in projects %}<a class="project-row project-row-{{ project.status }}" href="{{ path('app_project_show', {id: project.id}) }}"><span class="project-row-icon">⌂</span><span class="project-row-copy"><strong>{{ project.name }}</strong><small>{{ project.client.fullName }}{% if project.client.address %} · {{ project.client.address }}{% endif %}</small></span><span class="project-status project-status-{{ project.status }}">{{ project.status == 'completed' ? 'Terminé' : (project.status == 'sent' ? 'Envoyé' : (project.status == 'in_progress' ? 'En préparation' : 'Brouillon')) }}</span><span class="project-row-arrow">→</span></a>{% endfor %}</div>
         {% endif %}
     </div></main>
 </div>

@@ -228,6 +228,41 @@ textarea {
     gap: 24px;
 }
 
+.page-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.project-list-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.project-list-filter-label {
+    margin-right: 4px;
+    font-weight: 700;
+}
+
+.project-list-filter a {
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.project-list-filter a:hover,
+.project-list-filter a.is-active {
+    border-color: var(--line);
+    color: var(--brand);
+    background: #fff;
+}
+
 .eyebrow {
     margin: 0;
     color: var(--brand);
@@ -353,6 +388,10 @@ p {
     border-left-color: var(--brand);
 }
 
+.project-row-sent {
+    border-left-color: #7657b8;
+}
+
 .project-row-icon {
     display: grid;
     flex: 0 0 46px;
@@ -398,6 +437,11 @@ p {
 .project-status-in_progress {
     color: var(--brand);
     background: var(--blue-soft);
+}
+
+.project-status-sent {
+    color: #6544a5;
+    background: #eee8fb;
 }
 
 .project-status-draft {
@@ -511,12 +555,302 @@ p {
     box-shadow: var(--shadow);
 }
 
+.card-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.card-heading .eyebrow {
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+.card-heading h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.card-heading-icon {
+    display: grid;
+    flex: 0 0 36px;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--brand);
+    background: var(--blue-soft);
+    font-size: 22px;
+    line-height: 1;
+}
+
 .project-detail-page {
     padding-top: 32px;
 }
 
 .project-detail-container {
     width: min(100%, 1080px);
+}
+
+.project-measurements-link {
+    margin: -12px 0 24px;
+}
+
+.project-status-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin: -8px 0 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(35, 55, 100, .05);
+}
+
+.project-status-card .eyebrow {
+    margin-bottom: 8px;
+    font-size: 11px;
+}
+
+.project-current-status {
+    display: inline-flex;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+.project-current-status-draft {
+    color: #80602f;
+    background: #f7edd8;
+}
+
+.project-current-status-in_progress {
+    color: var(--brand);
+    background: var(--blue-soft);
+}
+
+.project-current-status-sent {
+    color: #6544a5;
+    background: #eee8fb;
+}
+
+.project-current-status-completed {
+    color: #08783d;
+    background: #d9f9e5;
+}
+
+.project-status-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.project-status-form label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.project-status-form select {
+    min-height: 40px;
+    padding: 0 32px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    background: #fff;
+}
+
+.project-status-form .button-primary {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 13px;
+}
+
+.project-measurements-container {
+    width: min(100%, 1080px);
+}
+
+.measurements-layout {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.measurement-content {
+    display: grid;
+    gap: 16px;
+}
+
+.measurement-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(35, 55, 100, .05);
+}
+
+.measurement-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    background: #f8f2e6;
+}
+
+.measurement-card-header h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.zone-type-badge {
+    display: inline-flex;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    background: #fff;
+    font-size: 12px;
+}
+
+.measurement-add-button {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.measurement-empty {
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    min-height: 128px;
+    padding: 24px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.measurement-empty p {
+    margin: 0;
+}
+
+.measurement-empty-hint {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.measurement-list {
+    display: grid;
+}
+
+.measurement-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--line);
+}
+
+.measurement-row div {
+    display: grid;
+    gap: 4px;
+}
+
+.measurement-row small {
+    color: var(--muted);
+}
+
+.measurement-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.button-link-danger {
+    padding: 0;
+    border: 0;
+    color: #a64f43;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.button-link-danger:hover {
+    color: #7f3028;
+    text-decoration: underline;
+}
+
+.measurement-form-card {
+    padding: 24px;
+}
+
+.photo-card {
+    padding: 28px;
+}
+
+.photo-upload-form {
+    display: grid;
+    gap: 16px;
+}
+
+.photo-upload-field {
+    display: grid;
+    gap: 8px;
+    padding: 18px;
+    border: 1px dashed #cdbb9f;
+    border-radius: 12px;
+    background: #fcfaf5;
+}
+
+.photo-upload-field label {
+    color: #3f332a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.photo-upload-field input[type="file"] {
+    width: 100%;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.photo-upload-field small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.photo-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.photo-gallery figure {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.photo-gallery img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.photo-gallery figcaption {
+    padding: 8px 10px;
+    color: var(--muted);
+    font-size: 12px;
 }
 
 .project-info-banner {
@@ -632,6 +966,85 @@ p {
 .auth-form input:focus {
     border-color: var(--brand);
     box-shadow: 0 0 0 4px rgba(32, 61, 141, .1);
+}
+
+.checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fcfbf8;
+}
+
+.checkbox-field label {
+    margin: 0;
+    cursor: pointer;
+}
+
+.checkbox-field input.zone-checkbox {
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+}
+
+.zone-form-actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.zone-submit {
+    width: auto;
+}
+
+.saved-zones {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+.saved-zones h3 {
+    margin: 0 0 12px;
+    color: var(--brand);
+    font-size: 14px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.saved-zones ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saved-zones li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8f7f3;
+}
+
+.saved-zones small {
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: var(--brand);
+    background: var(--blue-soft);
+    font-size: 11px;
+    font-weight: 700;
 }
 
 .form-row {
@@ -886,6 +1299,10 @@ p {
         margin-top: 32px;
     }
 
+    .photo-gallery {
+        grid-template-columns: 1fr;
+    }
+
     .project-row {
         gap: 10px;
         padding: 12px;
@@ -919,6 +1336,44 @@ p {
 
     .project-detail-grid {
         grid-template-columns: 1fr;
+    }
+
+    .project-status-card {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .project-status-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .project-status-form select,
+    .project-status-form .button-primary {
+        width: 100%;
+    }
+
+    .measurements-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .measurement-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .measurement-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .measurement-row-actions {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .photo-gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .empty-state {

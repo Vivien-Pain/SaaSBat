@@ -21,6 +21,7 @@ class ProjectType extends AbstractType
                 'choices' => [
                     'Brouillon' => 'draft',
                     'En préparation' => 'in_progress',
+                    'Envoyé' => 'sent',
                     'Terminé' => 'completed',
                 ],
             ])

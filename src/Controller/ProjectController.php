@@ -5,7 +5,9 @@ namespace App\Controller;
 use App\Entity\Photo;
 use App\Entity\Project;
 use App\Entity\User;
+use App\Entity\Measurement;
 use App\Form\PhotoUploadType;
+use App\Form\MeasurementType;
 use App\Form\ProjectType;
 use App\Form\ZoneType;
 use App\Repository\ProjectRepository;
@@ -20,7 +22,7 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 final class ProjectController extends AbstractController
 {
     #[Route('/chantiers', name: 'app_projects', methods: ['GET'])]
-    public function index(ProjectRepository $projectRepository): Response
+    public function index(Request $request, ProjectRepository $projectRepository): Response
     {
         $user = $this->getUser();
         $this->denyAccessUnlessGranted('ROLE_USER');
@@ -28,27 +30,67 @@ final class ProjectController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $projects = $projectRepository->createQueryBuilder('p')
+        $showCompleted = $request->query->getBoolean('show_completed');
+        $projectsQuery = $projectRepository->createQueryBuilder('p')
             ->join('p.client', 'c')
             ->andWhere('c.company = :company')
-            ->setParameter('company', $user->getCompany())
+            ->setParameter('company', $user->getCompany());
+
+        if (!$showCompleted) {
+            $projectsQuery
+                ->andWhere('p.status != :completedStatus')
+                ->setParameter('completedStatus', 'completed');
+        }
+
+        $projects = $projectsQuery
             ->orderBy('p.id', 'DESC')
             ->getQuery()
             ->getResult();
 
-        return $this->render('home/project_index.html.twig', ['projects' => $projects]);
+        return $this->render('home/project_index.html.twig', [
+            'projects' => $projects,
+            'showCompleted' => $showCompleted,
+        ]);
     }
 
-    #[Route('/chantiers/{id}', name: 'app_project_show', methods: ['GET'])]
+    #[Route('/chantiers/{id}', name: 'app_project_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     public function show(Project $project): Response
     {
         $this->assertProjectBelongsToUser($project);
 
         return $this->render('home/project_show.html.twig', [
             'project' => $project,
-            'zoneForm' => $this->createForm(ZoneType::class)->createView(),
-            'photoForm' => $this->createForm(PhotoUploadType::class)->createView(),
+            'zoneForm' => $this->createForm(ZoneType::class, null, [
+                'action' => $this->generateUrl('app_project_zone_new', ['id' => $project->getId()]),
+            ])->createView(),
+            'photoForm' => $this->createForm(PhotoUploadType::class, null, [
+                'action' => $this->generateUrl('app_project_photo_upload', ['id' => $project->getId()]),
+            ])->createView(),
         ]);
+    }
+
+    #[Route('/chantiers/{id}/statut', name: 'app_project_status_update', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function updateStatus(Project $project, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $this->assertProjectBelongsToUser($project);
+        $status = $request->request->getString('status');
+        $allowedStatuses = ['draft', 'in_progress', 'sent', 'completed'];
+
+        if (!$this->isCsrfTokenValid('update_project_status_'.$project->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!in_array($status, $allowedStatuses, true)) {
+            $this->addFlash('error', 'Cet état de chantier n’est pas valide.');
+
+            return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
+        }
+
+        $project->setStatus($status);
+        $entityManager->flush();
+        $this->addFlash('success', 'L’état du chantier a bien été mis à jour.');
+
+        return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
     }
 
     #[Route('/chantiers/nouveau', name: 'app_project_new', methods: ['GET', 'POST'])]
@@ -78,7 +120,7 @@ final class ProjectController extends AbstractController
         return $this->render('home/project_new.html.twig', ['form' => $form]);
     }
 
-    #[Route('/chantiers/{id}/zones/nouvelle', name: 'app_project_zone_new', methods: ['POST'])]
+    #[Route('/chantiers/{id}/zones/nouvelle', name: 'app_project_zone_new', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function addZone(Project $project, Request $request, EntityManagerInterface $entityManager): Response
     {
         $this->assertProjectBelongsToUser($project);
@@ -88,7 +130,9 @@ final class ProjectController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $project->addZone($form->getData());
+            $zone = $form->getData();
+            $project->addZone($zone);
+            $entityManager->persist($zone);
             $entityManager->flush();
             $this->addFlash('success', 'La zone a bien été ajoutée.');
         } else {
@@ -98,7 +142,109 @@ final class ProjectController extends AbstractController
         return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
     }
 
-    #[Route('/chantiers/{id}/photos', name: 'app_project_photo_upload', methods: ['POST'])]
+    #[Route('/chantiers/{id}/zones/{zoneId}/supprimer', name: 'app_project_zone_delete', methods: ['POST'], requirements: ['id' => '\d+', 'zoneId' => '\d+'])]
+    public function deleteZone(Project $project, int $zoneId, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $this->assertProjectBelongsToUser($project);
+        $zone = $project->getZones()->filter(static fn ($item): bool => $item->getId() === $zoneId)->first();
+
+        if (false === $zone || !$this->isCsrfTokenValid('delete_zone_'.$zoneId, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager->remove($zone);
+        $entityManager->flush();
+        $this->addFlash('success', 'La zone et ses cotes ont bien été supprimées.');
+
+        return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
+    }
+
+    #[Route('/chantiers/{id}/cotes', name: 'app_project_measurements', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function measurements(Project $project, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $this->assertProjectBelongsToUser($project);
+        $zoneId = $request->query->getInt('zone');
+        $selectedZone = $zoneId > 0 ? $project->getZones()->filter(
+            static fn ($zone): bool => $zone->getId() === $zoneId
+        )->first() : $project->getZones()->first();
+
+        if (false === $selectedZone) {
+            $selectedZone = null;
+        }
+
+        $measurement = new Measurement();
+        if (null !== $selectedZone) {
+            $measurement->setZone($selectedZone);
+        }
+
+        $form = $this->createForm(MeasurementType::class, $measurement, [
+            'action' => $this->generateUrl('app_project_measurement_add', ['id' => $project->getId()]),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            if (null === $selectedZone) {
+                $this->addFlash('error', 'Ajoutez une zone avant de saisir une cote.');
+            } else {
+                $measurement->setZone($selectedZone);
+                $measurement->setCalculatedArea($measurement->getWidth() * $measurement->getHeight());
+                $entityManager->persist($measurement);
+                $entityManager->flush();
+                $this->addFlash('success', 'La cote a bien été ajoutée.');
+
+                return $this->redirectToRoute('app_project_measurements', [
+                    'id' => $project->getId(),
+                    'zone' => $selectedZone->getId(),
+                ]);
+            }
+        }
+
+        return $this->render('home/project_measurements.html.twig', [
+            'project' => $project,
+            'zones' => $project->getZones(),
+            'selectedZone' => $selectedZone,
+            'measurementForm' => $form->createView(),
+        ]);
+    }
+
+    #[Route('/chantiers/{id}/cotes/nouvelle', name: 'app_project_measurement_add', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function addMeasurement(Project $project, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        return $this->measurements($project, $request, $entityManager);
+    }
+
+    #[Route('/chantiers/{id}/cotes/{measurementId}/supprimer', name: 'app_project_measurement_delete', methods: ['POST'], requirements: ['id' => '\d+', 'measurementId' => '\d+'])]
+    public function deleteMeasurement(Project $project, int $measurementId, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $this->assertProjectBelongsToUser($project);
+        $measurement = null;
+
+        foreach ($project->getZones() as $zone) {
+            $candidate = $zone->getMeasurements()->filter(
+                static fn (Measurement $item): bool => $item->getId() === $measurementId
+            )->first();
+            if (false !== $candidate) {
+                $measurement = $candidate;
+                break;
+            }
+        }
+
+        if (!$measurement instanceof Measurement || !$this->isCsrfTokenValid('delete_measurement_'.$measurementId, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $zoneId = $measurement->getZone()?->getId();
+        $entityManager->remove($measurement);
+        $entityManager->flush();
+        $this->addFlash('success', 'La cote a bien été supprimée.');
+
+        return $this->redirectToRoute('app_project_measurements', [
+            'id' => $project->getId(),
+            'zone' => $zoneId,
+        ]);
+    }
+
+    #[Route('/chantiers/{id}/photos', name: 'app_project_photo_upload', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function uploadPhoto(
         Project $project,
         Request $request,
