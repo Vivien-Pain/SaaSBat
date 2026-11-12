@@ -6,10 +6,10 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
 - [x] Inscription et connexion : création du compte pour le responsable.
 - [~] Profil entreprise : l'écran permet de modifier la raison sociale, le SIRET (14 chiffres) et l'adresse, avec champs obligatoires. Le contrôle bloquant avant génération reste à raccorder au futur module de devis.
-- [~] Dossier chantier : les clients et chantiers peuvent être créés et listés, avec ajout de zones et téléchargement de photos. Il reste à rattacher les futures prises de cotes aux zones.
-- [ ] Saisie détaillée des cotes : créer l'entité Measurement, son formulaire et son rattachement à une zone.
-- [ ] Système d'ouvrages (Kits) : créer les entités Kit, Material et KitMaterial, avec leur administration.
-- [ ] Génération des calculs : calculer les quantités de matériaux, la main-d'œuvre et les totaux à partir des cotes et des kits.
+- [x] Dossier chantier : clients, chantiers, zones et photos sont gérés. Les cotes sont rattachées aux zones.
+- [~] Saisie détaillée des cotes : formulaire par zone, dimensions, type de surface, état du support et calcul de surface disponibles. Le rattachement d'une cote à une photo reste à intégrer à l'écran.
+- [~] Système d'ouvrages (Kits) : entités Kit, Material et KitMaterial générées, avec gestion administrative. Temps de pose et quantités exprimés par m² ; le calcul des prix reste à faire.
+- [ ] Génération des calculs : définir le taux horaire de l'entreprise, puis calculer les quantités de matériaux, la main-d'œuvre et les totaux à partir des cotes et des kits.
 - [ ] Devis PDF détaillé : créer Quote et QuoteLine, vérifier la présence du profil entreprise, puis générer le PDF avec les informations légales, le client, le détail et le total.
 
 ## N.T.H. (hors MVP)
@@ -20,6 +20,6 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
 ## Prochaine étape recommandée
 
-1. Générer `Measurement` avec Maker, puis ajouter le formulaire de prise de cotes.
-2. Ajouter `Kit`, `Material` et `KitMaterial` avant d'implémenter les calculs.
-3. Implémenter les calculs, puis les devis PDF.
+1. Tester le catalogue sur un exemple réel de kit et matériaux.
+2. Définir le taux horaire de l'entreprise, puis implémenter et tester les calculs à partir des surfaces.
+3. Créer les devis et leurs lignes, puis générer le PDF avec les informations légales.

@@ -37,6 +37,7 @@ class MeasurementType extends AbstractType
             ->add('specificities', TextareaType::class, [
                 'label' => 'Spécificités',
                 'required' => false,
+                'empty_data' => '',
                 'attr' => ['rows' => 3, 'placeholder' => 'Angles, ouvertures, contraintes particulières...'],
             ])
             ->add('width', NumberType::class, [

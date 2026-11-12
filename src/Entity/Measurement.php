@@ -24,7 +24,7 @@ class Measurement
     private ?string $supportCondition = null;
 
     #[ORM\Column(type: Types::TEXT)]
-    private ?string $specificities = null;
+    private string $specificities = '';
 
     #[ORM\Column]
     private ?float $width = null;
@@ -84,14 +84,14 @@ class Measurement
         return $this;
     }
 
-    public function getSpecificities(): ?string
+    public function getSpecificities(): string
     {
         return $this->specificities;
     }
 
-    public function setSpecificities(string $specificities): static
+    public function setSpecificities(?string $specificities): static
     {
-        $this->specificities = $specificities;
+        $this->specificities = $specificities ?? '';
 
         return $this;
     }

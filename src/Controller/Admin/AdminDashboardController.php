@@ -31,5 +31,9 @@ class AdminDashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(ProjectCrudController::class, 'Chantiers', 'fa fa-hard-hat');
         yield MenuItem::linkTo(ZoneCrudController::class, 'Zones', 'fa fa-layer-group');
         yield MenuItem::linkTo(PhotoCrudController::class, 'Photos', 'fa fa-camera');
+        yield MenuItem::section('Catalogue');
+        yield MenuItem::linkTo(KitCrudController::class, 'Kits', 'fa fa-cubes');
+        yield MenuItem::linkTo(MaterialCrudController::class, 'Matériaux', 'fa fa-boxes-stacked');
+        yield MenuItem::linkTo(KitMaterialCrudController::class, 'Composition des kits', 'fa fa-list');
     }
 }

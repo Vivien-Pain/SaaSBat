@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\KitMaterialRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+#[ORM\Entity(repositoryClass: KitMaterialRepository::class)]
+class KitMaterial
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(inversedBy: 'kitMaterials')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Sélectionnez un kit.')]
+    private ?Kit $kit = null;
+
+    #[ORM\ManyToOne(inversedBy: 'kitMaterials')]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Sélectionnez un matériau.')]
+    private ?Material $material = null;
+
+    #[ORM\Column]
+    #[Assert\Positive(message: 'La quantité par m² doit être supérieure à zéro.')]
+    private ?float $quantity = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function __toString(): string
+    {
+        return sprintf(
+            '%s : %s %s/m²',
+            $this->material?->getName() ?? 'Matériau',
+            $this->quantity ?? 0,
+            $this->material?->getUnit() ?? '',
+        );
+    }
+
+    public function getKit(): ?Kit
+    {
+        return $this->kit;
+    }
+
+    public function setKit(?Kit $kit): static
+    {
+        $this->kit = $kit;
+
+        return $this;
+    }
+
+    public function getMaterial(): ?Material
+    {
+        return $this->material;
+    }
+
+    public function setMaterial(?Material $material): static
+    {
+        $this->material = $material;
+
+        return $this;
+    }
+
+    public function getQuantity(): ?float
+    {
+        return $this->quantity;
+    }
+
+    public function setQuantity(float $quantity): static
+    {
+        $this->quantity = $quantity;
+
+        return $this;
+    }
+}

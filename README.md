@@ -1,15 +1,15 @@
 # SaaSBat
 
 Application web de gestion de chantiers pour les artisans du bâtiment. SaaSBat
-centralise les informations d'entreprise, les clients, les chantiers, les zones
-de travail et les photos afin de préparer la future prise de cotes et la
+centralise les informations d'entreprise, les clients, les chantiers, les zones,
+les photos, les prises de cotes et un catalogue d'ouvrages pour préparer la
 génération de devis.
 
 > **État du projet : MVP en cours de construction**
 >
-> Le socle d'authentification et de gestion des chantiers est opérationnel.
-> Les modules de prise de cotes, de kits de matériaux et de devis PDF sont
-> encore à développer.
+> Le socle d'authentification, les dossiers chantier, la saisie des surfaces
+> et l'administration des kits et matériaux sont en place. Les calculs de prix,
+> les devis et leur export PDF restent à développer.
 
 ## Sommaire
 
@@ -56,17 +56,17 @@ SaaSBat a pour objectif de simplifier le cycle de préparation d'un devis :
 - Association d'un chantier à un client.
 - Création de zones intérieures ou extérieures.
 - Ajout de photos à un chantier.
+- Saisie des cotes par zone avec dimensions et calcul de surface.
+- Administration des kits, matériaux et compositions dans EasyAdmin.
 - Interface d'administration EasyAdmin à `/admin`.
 - Gestion administrative des utilisateurs, entreprises, clients, chantiers,
-  zones et photos.
+  zones, photos, kits et matériaux.
 
 ### En préparation
 
-- Prise de cotes détaillées : dimensions, type de mur, état du support et
-  spécificités.
-- Calcul de surface.
-- Catalogue de matériaux et unités de vente.
-- Kits composés de matériaux et d'un temps de pose.
+- Association des cotes aux photos du chantier.
+- Calcul du coût des kits à partir des quantités par m², des prix des matériaux
+  et du temps de pose, avec un taux horaire défini pour chaque entreprise.
 - Calcul des quantités et du prix total.
 - Devis, lignes de devis, TVA et total TTC.
 - Génération et téléchargement de devis PDF.
@@ -83,8 +83,8 @@ SaaSBat a pour objectif de simplifier le cycle de préparation d'un devis :
 | Zones | ✅ | Ajout de zones intérieures ou extérieures |
 | Photos | ✅ | Upload de photos sur un chantier |
 | Administration | ✅ | CRUD EasyAdmin sur les entités actuelles |
-| Prise de cotes | ⏳ | Entité et interface à créer |
-| Kits et matériaux | ⏳ | Catalogue et règles de calcul à créer |
+| Prise de cotes | 🟡 | Saisie par zone et calcul de surface ; association aux photos à compléter |
+| Kits et matériaux | 🟡 | Catalogue et compositions administrables ; calcul des coûts à créer |
 | Devis et calculs | ⏳ | Modèle métier et calculs à créer |
 | Export PDF | ⏳ | À intégrer après le module devis |
 | Tests automatisés | ⏳ | À compléter avec une couverture fonctionnelle et métier |
@@ -217,6 +217,8 @@ Utilisez `.env.local` ou les variables d'environnement de l'hôte.
 4. Créer un client depuis `/clients`.
 5. Créer un chantier depuis `/chantiers`.
 6. Ouvrir le chantier pour ajouter des zones et des photos.
+7. Depuis le chantier, ouvrir « Saisir les cotes » pour enregistrer les
+   dimensions par zone et obtenir les surfaces.
 
 ### Administration
 
@@ -228,7 +230,10 @@ Elle permet actuellement de gérer :
 - les clients ;
 - les chantiers ;
 - les zones ;
-- les photos.
+- les photos ;
+- les kits et leur temps de pose en heures par m² ;
+- les matériaux et leurs prix unitaires ;
+- la composition des kits avec une quantité de matériau par m².
 
 La stratégie d'autorisation doit être durcie avant la production : les rôles et
 les accès d'administration doivent être vérifiés selon le profil métier
@@ -311,6 +316,8 @@ Company 1 ── * Client
 Client  1 ── * Project
 Project 1 ── * Zone
 Project 1 ── * Photo
+Zone    1 ── * Measurement
+Kit     1 ── * KitMaterial * ── 1 Material
 ```
 
 Entités disponibles :
@@ -321,9 +328,12 @@ Entités disponibles :
 - `Project` : nom, statut, client, zones, photos.
 - `Zone` : nom, indicateur extérieur/intérieur, chantier.
 - `Photo` : chemin de fichier, chantier.
+- `Measurement` : dimensions, type de surface, état du support et surface calculée.
+- `Kit` : nom et temps de pose en heures par m².
+- `Material` : nom, unité de vente et prix unitaire en euros.
+- `KitMaterial` : quantité de matériau nécessaire par m² pour un kit.
 
-Les futures entités prévues par le domaine sont `Measurement`, `Kit`,
-`Material`, `KitMaterial`, `Quote` et `QuoteLine`.
+Les entités `Quote` et `QuoteLine` restent à créer.
 
 ## Sécurité et configuration
 
