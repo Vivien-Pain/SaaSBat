@@ -4,9 +4,14 @@ namespace App\Form;
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class ProfileFormType extends AbstractType
 {
@@ -19,10 +24,38 @@ class ProfileFormType extends AbstractType
                     new NotBlank(message: 'Veuillez entrer votre nom'),
                 ],
             ])
-            ->add('email', null, [
+            ->add('email', EmailType::class, [
                 'label' => 'Adresse email',
                 'constraints' => [
                     new NotBlank(message: 'Veuillez entrer votre adresse email'),
+                    new Email(message: 'Veuillez entrer une adresse email valide.'),
+                ],
+            ])
+            ->add('companyName', TextType::class, [
+                'label' => 'Raison sociale',
+                'property_path' => 'company.name',
+                'constraints' => [
+                    new NotBlank(message: 'Veuillez entrer la raison sociale de votre entreprise.'),
+                ],
+            ])
+            ->add('companySiret', TextType::class, [
+                'label' => 'SIRET (14 chiffres)',
+                'property_path' => 'company.siret',
+                'attr' => ['inputmode' => 'numeric', 'maxlength' => 14],
+                'constraints' => [
+                    new NotBlank(message: 'Veuillez entrer le SIRET de votre entreprise.'),
+                    new Regex(
+                        pattern: '/^\d{14}$/',
+                        message: 'Le SIRET doit comporter exactement 14 chiffres.',
+                    ),
+                ],
+            ])
+            ->add('companyAddress', TextareaType::class, [
+                'label' => 'Adresse de l’entreprise',
+                'property_path' => 'company.address',
+                'attr' => ['rows' => 3],
+                'constraints' => [
+                    new NotBlank(message: 'Veuillez entrer l’adresse de votre entreprise.'),
                 ],
             ])
         ;

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Company;
 use App\Entity\User;
 use App\Form\ProfileFormType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,6 +41,12 @@ final class ProfileController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $company = $user->getCompany();
+            if (null === $company) {
+                throw $this->createAccessDeniedException();
+            }
+
+            $entityManager->persist($company);
             $entityManager->flush();
             $this->addFlash('success', 'Votre profil a bien été mis à jour.');
 
@@ -60,6 +67,10 @@ final class ProfileController extends AbstractController
 
     private function createProfileForm(User $user): FormInterface
     {
+        if (null === $user->getCompany()) {
+            $user->setCompany(new Company());
+        }
+
         return $this->createForm(ProfileFormType::class, $user);
     }
 }

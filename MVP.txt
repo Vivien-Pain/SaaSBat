@@ -1,11 +1,11 @@
-MVP — suivi au 14/10/2026
+MVP — suivi au 12/11/2026
 
 Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
 ## MVP
 
 - [x] Inscription et connexion : création du compte pour le responsable.
-- [~] Profil entreprise : le SIRET et la raison sociale sont demandés à l'inscription. L'adresse de l'entreprise et l'écran de profil restent à compléter, puis le contrôle bloquant avant génération des devis est à ajouter.
+- [~] Profil entreprise : l'écran permet de modifier la raison sociale, le SIRET (14 chiffres) et l'adresse, avec champs obligatoires. Le contrôle bloquant avant génération reste à raccorder au futur module de devis.
 - [~] Dossier chantier : les clients et chantiers peuvent être créés et listés, avec ajout de zones et téléchargement de photos. Il reste à rattacher les futures prises de cotes aux zones.
 - [ ] Saisie détaillée des cotes : créer l'entité Measurement, son formulaire et son rattachement à une zone.
 - [ ] Système d'ouvrages (Kits) : créer les entités Kit, Material et KitMaterial, avec leur administration.

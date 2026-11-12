@@ -2,12 +2,15 @@
 {% block title %}Modifier mon profil - SpeedBat{% endblock %}
 {% block body %}
 <div class="app-shell">{{ component('Sidebar') }}<main class="form-page"><div class="form-container profile-form">
-    <div class="form-heading profile-heading"><p class="eyebrow">Compte</p><h1>Modifier mon profil</h1><p>Modifiez vos informations personnelles.</p></div>
+    <div class="form-heading profile-heading"><p class="eyebrow">Compte</p><h1>Modifier mon profil</h1><p>Modifiez vos informations personnelles et celles de votre entreprise.</p></div>
     {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
     {{ form_errors(profileForm, {'attr': {'class': 'form-errors'}}) }}
     {{ form_start(profileForm, {'action': path('app_profile_update'), 'method': 'POST', 'attr': {'class': 'form-card'}}) }}
-        <h2 class="form-section-title">Informations du profil</h2>
+        <h2 class="form-section-title">Informations personnelles</h2>
         <div class="form-row">{{ component('form_field', { field: profileForm.name }) }}{{ component('form_field', { field: profileForm.email }) }}</div>
+        <h2 class="form-section-title">Informations de l’entreprise</h2>
+        <div class="form-row">{{ component('form_field', { field: profileForm.companyName }) }}{{ component('form_field', { field: profileForm.companySiret }) }}</div>
+        {{ component('form_field', { field: profileForm.companyAddress }) }}
         <button class="button-primary button-full" type="submit">Enregistrer</button>
     {{ form_end(profileForm) }}
 </div></main></div>
