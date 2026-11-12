@@ -45,3 +45,8 @@ Desktop.ini
 *.temp
 *.bak
 *~
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

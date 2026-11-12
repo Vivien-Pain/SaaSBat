@@ -109,6 +109,7 @@ final class ProjectController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $project->setStatus('draft');
             $entityManager->persist($project);
             $entityManager->flush();
 

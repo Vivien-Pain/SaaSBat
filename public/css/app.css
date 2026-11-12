@@ -14,6 +14,7 @@
 
 * {
     box-sizing: border-box;
+    word-break: break-word;
 }
 
 html,
@@ -706,6 +707,7 @@ p {
 .measurement-card-header h2 {
     margin: 0 0 6px;
     font-size: 16px;
+    word-break: break-word;
 }
 
 .zone-type-badge {
@@ -908,7 +910,19 @@ p {
     align-items: center;
     justify-content: space-between;
     padding: 16px 18px;
+    gap: 12px;
     border-bottom: 1px solid var(--line);
+    word-break: break-all;
+}
+
+.zone-item span {
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.zone-item small {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .zone-item.is-selected {
@@ -1012,6 +1026,8 @@ p {
     border-top: 1px solid var(--line);
 }
 
+
+
 .saved-zones h3 {
     margin: 0 0 12px;
     color: var(--brand);
@@ -1036,6 +1052,15 @@ p {
     padding: 10px 12px;
     border-radius: 8px;
     background: #f8f7f3;
+}
+
+.saved-zones li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.saved-zones li form {
+    flex-shrink: 0;
 }
 
 .saved-zones small {

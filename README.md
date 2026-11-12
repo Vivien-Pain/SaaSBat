@@ -87,7 +87,7 @@ SaaSBat a pour objectif de simplifier le cycle de préparation d'un devis :
 | Kits et matériaux | 🟡 | Catalogue et compositions administrables ; calcul des coûts à créer |
 | Devis et calculs | ⏳ | Modèle métier et calculs à créer |
 | Export PDF | ⏳ | À intégrer après le module devis |
-| Tests automatisés | ⏳ | À compléter avec une couverture fonctionnelle et métier |
+| Tests automatisés | ✅ | Parcours HTTP de bout en bout avec une base SQLite isolée |
 
 ## Stack technique
 
@@ -256,6 +256,20 @@ Dans Docker, préfixer les commandes par :
 ```bash
 docker compose exec php php bin/console about
 ```
+
+### Tests de bout en bout
+
+La suite utilise le client HTTP de Symfony et une base SQLite dédiée dans
+`var/`. Elle ne modifie pas la base MySQL de développement et n'a pas besoin
+d'un navigateur ou d'un service supplémentaire.
+
+```bash
+docker compose exec php php bin/phpunit
+```
+
+Les tests vérifient l'accès aux pages privées et le parcours principal :
+inscription, connexion, profil, client, chantier, zone, photo, prise de cote,
+calcul de surface et filtre des chantiers terminés.
 
 ### Création de code
 

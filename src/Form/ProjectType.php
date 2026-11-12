@@ -7,7 +7,6 @@ use App\Entity\Company;
 use App\Entity\Project;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -17,14 +16,6 @@ class ProjectType extends AbstractType
     {
         $builder
             ->add('name')
-            ->add('status', ChoiceType::class, [
-                'choices' => [
-                    'Brouillon' => 'draft',
-                    'En préparation' => 'in_progress',
-                    'Envoyé' => 'sent',
-                    'Terminé' => 'completed',
-                ],
-            ])
             ->add('client', EntityType::class, [
                 'class' => Client::class,
                 'choice_label' => 'fullName',
