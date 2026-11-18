@@ -7,8 +7,12 @@ use App\Entity\KitMaterial;
 use App\Entity\Material;
 use App\Entity\Client as ProjectClient;
 use App\Entity\Company;
+use App\Entity\Measurement;
 use App\Entity\Project;
 use App\Entity\User;
+use App\Entity\Zone;
+use App\Service\UnitCatalog;
+use App\Twig\LocalizationExtension;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -30,6 +34,22 @@ final class ProjectWorkflowTest extends WebTestCase
 
         $schemaTool->dropSchema($metadata);
         $schemaTool->createSchema($metadata);
+    }
+
+    public function testUnitConversionsAndLegacyUnits(): void
+    {
+        self::assertEqualsWithDelta(10.76391, UnitCatalog::convert(1, 'area', 'metric', 'imperial'), 0.00001);
+        self::assertEqualsWithDelta(1.02408, UnitCatalog::convertRatePerArea(5, 'kg', 'metric', 'imperial'), 0.0001);
+        $imperialQuantity = UnitCatalog::convert(1, 'area', 'metric', 'imperial');
+        $imperialPrice = UnitCatalog::convertUnitPrice(10, 'area', 'metric', 'imperial');
+        self::assertEqualsWithDelta(10, $imperialQuantity * $imperialPrice, 0.00001);
+        self::assertSame('area', UnitCatalog::normalize('m²'));
+        self::assertSame('lb', UnitCatalog::symbol('weight', 'imperial'));
+
+        $extension = new LocalizationExtension();
+        self::assertSame('1,234.50', $extension->localizedNumber(1234.5, 'en', 2));
+        self::assertSame('1.234,50', $extension->localizedNumber(1234.5, 'es', 2));
+        self::assertStringContainsString('€', $extension->localizedCurrency(1234.5, 'fr'));
     }
 
     public function testAnonymousVisitorsMustAuthenticateForPrivatePages(): void
@@ -80,7 +100,7 @@ final class ProjectWorkflowTest extends WebTestCase
         self::assertSelectorTextContains('h1', "Kits d'ouvrages");
         self::assertSelectorTextContains('.client-card', 'Enduit de finition');
         self::assertSelectorTextContains('.kit-material-list', 'Enduit (kg)');
-        self::assertSelectorTextContains('.kit-material-list', '5,000');
+        self::assertSelectorTextContains('.kit-material-list', '5');
         self::assertSelectorExists('.sidebar-link[href="/kits"].is-active');
     }
 
@@ -228,6 +248,117 @@ final class ProjectWorkflowTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.sidebar-label', 'Projects');
         self::assertSelectorTextContains('.empty-state h2', 'No active projects');
+    }
+
+    public function testLanguageAndUnitSystemPreferencesAreIndependent(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Preference Company')
+            ->setSiret('12345678901234')
+            ->setAddress('Main Street 1');
+        $user = (new User())
+            ->setEmail('preferences@example.test')
+            ->setPassword('unused-password')
+            ->setName('Preferences Test')
+            ->setCompany($company);
+
+        self::assertSame('metric', $user->getUnitSystem());
+        $entityManager->persist($company);
+        $entityManager->persist($user);
+        $entityManager->flush();
+        $client->loginUser($user);
+
+        $client->request('GET', '/profil');
+        self::assertCount(2, $client->getCrawler()->filter('select[name="profile_form[unitSystem]"] option'));
+        $profileData = [
+            'profile_form[name]' => 'Preferences Test',
+            'profile_form[email]' => 'preferences@example.test',
+            'profile_form[companyName]' => 'Preference Company',
+            'profile_form[companySiret]' => '12345678901234',
+            'profile_form[companyAddress]' => 'Main Street 1',
+        ];
+        $client->submitForm('Enregistrer', $profileData + [
+            'profile_form[locale]' => 'en',
+            'profile_form[unitSystem]' => 'metric',
+        ]);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="en"]');
+        self::assertSelectorExists('select[name="profile_form[unitSystem]"] option[value="metric"][selected]');
+
+        $client->submitForm('Save', $profileData + [
+            'profile_form[locale]' => 'es',
+            'profile_form[unitSystem]' => 'imperial',
+        ]);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="es"]');
+        self::assertSelectorExists('select[name="profile_form[unitSystem]"] option[value="imperial"][selected]');
+        $entityManager->clear();
+        $savedUser = $entityManager->getRepository(User::class)->findOneBy(['email' => 'preferences@example.test']);
+        self::assertInstanceOf(User::class, $savedUser);
+        self::assertSame('es', $savedUser->getLocale());
+        self::assertSame('imperial', $savedUser->getUnitSystem());
+    }
+
+    public function testImperialMeasurementInputIsStoredInMetricAndDisplayedInImperial(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Empresa de prueba')
+            ->setSiret('12345678901234');
+        $user = (new User())
+            ->setEmail('imperial@example.test')
+            ->setPassword('unused-password')
+            ->setName('Medición')
+            ->setLocale('es')
+            ->setUnitSystem('imperial')
+            ->setCompany($company);
+        $projectClient = (new ProjectClient())
+            ->setFullName('Cliente de prueba')
+            ->setCompany($company);
+        $project = (new Project())
+            ->setName('Obra imperial')
+            ->setClient($projectClient);
+        $zone = (new Zone())->setName('Sala');
+        $project->addZone($zone);
+
+        $entityManager->persist($company);
+        $entityManager->persist($user);
+        $entityManager->persist($projectClient);
+        $entityManager->persist($project);
+        $entityManager->persist($zone);
+        $entityManager->flush();
+        $client->loginUser($user);
+
+        $client->request('GET', sprintf('/chantiers/%d/cotes', $project->getId()));
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('label[for="measurement_width"]', 'Ancho (ft)');
+
+        $client->submitForm('Guardar medición', [
+            'measurement[name]' => 'Pared de prueba',
+            'measurement[wallType]' => 'interior',
+            'measurement[supportCondition]' => 'good',
+            'measurement[width]' => '10',
+            'measurement[height]' => '10',
+            'measurement[specificities]' => '',
+        ]);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.measurement-list', '100,00 sq ft');
+
+        $entityManager->clear();
+        $measurement = $entityManager->getRepository(Measurement::class)->findOneBy(['name' => 'Pared de prueba']);
+        self::assertInstanceOf(Measurement::class, $measurement);
+        self::assertEqualsWithDelta(3.048, $measurement->getWidth(), 0.0001);
+        self::assertEqualsWithDelta(3.048, $measurement->getHeight(), 0.0001);
+        self::assertEqualsWithDelta(9.2903, $measurement->getCalculatedArea(), 0.0001);
     }
 
     public function testArtisanCanManageAProjectFromRegistrationToMeasurements(): void

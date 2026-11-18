@@ -108,7 +108,7 @@ class Measurement
 
     public function setWidth(float $width): static
     {
-        $this->width = round($width, 1);
+        $this->width = round($width, 4);
 
         return $this;
     }
@@ -120,7 +120,7 @@ class Measurement
 
     public function setHeight(float $height): static
     {
-        $this->height = round($height, 1);
+        $this->height = round($height, 4);
 
         return $this;
     }
@@ -132,7 +132,7 @@ class Measurement
 
     public function setCalculatedArea(float $calculatedArea): static
     {
-        $this->calculatedArea = round($calculatedArea, 1);
+        $this->calculatedArea = round($calculatedArea, 4);
 
         return $this;
     }

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\MaterialRepository;
+use App\Service\UnitCatalog;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -65,12 +66,12 @@ class Material
 
     public function getUnit(): ?string
     {
-        return $this->unit;
+        return UnitCatalog::normalize($this->unit) ?? $this->unit;
     }
 
     public function setUnit(string $unit): static
     {
-        $this->unit = $unit;
+        $this->unit = UnitCatalog::normalize($unit) ?? $unit;
 
         return $this;
     }

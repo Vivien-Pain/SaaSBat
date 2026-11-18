@@ -3,6 +3,8 @@
 namespace App\Form;
 
 use App\Entity\Measurement;
+use App\Service\UnitCatalog;
+use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -18,6 +20,11 @@ class MeasurementType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $unitSystem = $options['unit_system'];
+        $lengthUnit = 'imperial' === $unitSystem ? 'ft' : 'm';
+        $maximumLength = UnitCatalog::convert(9999.9, 'length', 'metric', $unitSystem);
+        $minimumLength = UnitCatalog::convert(0.1, 'length', 'metric', $unitSystem);
+
         $builder
             ->add('name', TextType::class, [
                 'label' => 'Nom de la cote',
@@ -42,30 +49,43 @@ class MeasurementType extends AbstractType
                 'attr' => ['rows' => 3, 'placeholder' => 'Angles, ouvertures, contraintes particulières...'],
             ])
             ->add('width', NumberType::class, [
-                'label' => 'Largeur (m)',
-                'scale' => 1,
-                'attr' => ['step' => '0.1', 'min' => 0.1, 'max' => 9999.9],
+                'label' => sprintf('Largeur (%s)', $lengthUnit),
+                'scale' => 'imperial' === $unitSystem ? 2 : 1,
+                'attr' => ['step' => 'imperial' === $unitSystem ? '0.01' : '0.1', 'min' => $minimumLength, 'max' => $maximumLength],
                 'constraints' => [
                     new GreaterThan(value: 0, message: 'La largeur doit être supérieure à 0.'),
-                    new LessThanOrEqual(value: 9999.9, message: 'La largeur ne peut pas dépasser 9999,9 m.'),
+                    new LessThanOrEqual(value: $maximumLength, message: 'La largeur ne peut pas dépasser la limite autorisée.'),
                 ],
             ])
             ->add('height', NumberType::class, [
-                'label' => 'Hauteur (m)',
-                'scale' => 1,
-                'attr' => ['step' => '0.1', 'min' => 0.1, 'max' => 9999.9],
+                'label' => sprintf('Hauteur (%s)', $lengthUnit),
+                'scale' => 'imperial' === $unitSystem ? 2 : 1,
+                'attr' => ['step' => 'imperial' === $unitSystem ? '0.01' : '0.1', 'min' => $minimumLength, 'max' => $maximumLength],
                 'constraints' => [
                     new GreaterThan(value: 0, message: 'La hauteur doit être supérieure à 0.'),
-                    new LessThanOrEqual(value: 9999.9, message: 'La hauteur ne peut pas dépasser 9999,9 m.'),
+                    new LessThanOrEqual(value: $maximumLength, message: 'La hauteur ne peut pas dépasser la limite autorisée.'),
                 ],
             ])
         ;
+
+        foreach (['width', 'height'] as $field) {
+            $builder->get($field)->addModelTransformer(new CallbackTransformer(
+                static fn (?float $meters): ?float => null === $meters
+                    ? null
+                    : UnitCatalog::convert($meters, 'length', 'metric', $unitSystem),
+                static fn (?float $value): ?float => null === $value
+                    ? null
+                    : UnitCatalog::convert($value, 'length', $unitSystem, 'metric'),
+            ));
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Measurement::class,
+            'unit_system' => 'metric',
         ]);
+        $resolver->setAllowedValues('unit_system', ['metric', 'imperial']);
     }
 }

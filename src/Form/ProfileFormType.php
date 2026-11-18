@@ -40,6 +40,13 @@ class ProfileFormType extends AbstractType
                     'Español' => 'es',
                 ],
             ])
+            ->add('unitSystem', ChoiceType::class, [
+                'label' => 'Système d’unités',
+                'choices' => [
+                    'Métrique' => 'metric',
+                    'Impérial' => 'imperial',
+                ],
+            ])
             ->add('companyName', TextType::class, [
                 'label' => 'Raison sociale',
                 'property_path' => 'company.name',

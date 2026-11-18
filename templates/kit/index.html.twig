@@ -35,11 +35,13 @@
                         <h2 class="card-title">{{ kit.name }}</h2>
                         <p class="kit-labor-time">
                             <span>{{ 'Temps de pose'|trans }}</span>
-                            {% set laborTimeHasDecimal = kit.laborTime|round(1) != kit.laborTime|round(0) %}
-                            <strong>{{ kit.laborTime|number_format(laborTimeHasDecimal ? 1 : 0, app.request.locale == 'en' ? '.' : ',', app.request.locale == 'es' ? '.' : (app.request.locale == 'fr' ? ' ' : ',')) }} h/m²</strong>
+                            {% set unitSystem = app.user.unitSystem|default('metric') %}
+                            {% set laborTime = convert_rate_per_area(kit.laborTime, 'piece', 'metric', unitSystem) %}
+                            {% set laborTimeHasDecimal = laborTime|round(1) != laborTime|round(0) %}
+                            <strong>{{ laborTime|localized_number(app.request.locale, laborTimeHasDecimal ? 1 : 0) }} h/{{ unit_symbol('area', unitSystem) }}</strong>
                         </p>
                         <div class="kit-composition">
-                            <h3>{{ 'Composition par m²'|trans }}</h3>
+                            <h3>{{ (unitSystem == 'imperial' ? 'Composition par sq ft' : 'Composition par m²')|trans }}</h3>
                             {% if kit.kitMaterials is empty %}
                                 <p class="card-text">{{ "Aucun matériau n'est associé à ce kit pour le moment."|trans }}</p>
                             {% else %}
@@ -47,15 +49,13 @@
                                     {% for kitMaterial in kit.kitMaterials %}
                                         <li>
                                             <div class="kit-material-name">
-                                                <strong>{{ kitMaterial.material.name }}</strong>
-                                                {% if kitMaterial.material.unit %}
-                                                    <span>{{ 'Unité :'|trans }} {{ kitMaterial.material.unit }}</span>
-                                                {% endif %}
+                                                <strong>{{ kitMaterial.material.name }}{% if kitMaterial.material.unit %} ({{ unit_symbol(kitMaterial.material.unit, unitSystem) }}){% endif %}</strong>
                                             </div>
                                             <div class="kit-material-quantity">
-                                                {% set quantityHasDecimal = kitMaterial.quantity|round(1) != kitMaterial.quantity|round(0) %}
-                                                <strong>{{ kitMaterial.quantity|number_format(quantityHasDecimal ? 1 : 0, app.request.locale == 'en' ? '.' : ',', app.request.locale == 'es' ? '.' : (app.request.locale == 'fr' ? ' ' : ',')) }}</strong>
-                                                <span>{{ 'par m²'|trans }}</span>
+                                                {% set quantity = convert_rate_per_area(kitMaterial.quantity, kitMaterial.material.unit, 'metric', unitSystem) %}
+                                                {% set quantityHasDecimal = quantity|round(1) != quantity|round(0) %}
+                                                <strong>{{ quantity|localized_number(app.request.locale, quantityHasDecimal ? 1 : 0) }}</strong>
+                                                <span>{{ (app.request.locale == 'en' ? 'per ' : (app.request.locale == 'es' ? 'por ' : 'par ')) ~ unit_symbol('area', unitSystem) }}</span>
                                             </div>
                                         </li>
                                     {% endfor %}

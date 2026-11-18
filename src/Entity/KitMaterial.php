@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\KitMaterialRepository;
+use App\Service\UnitCatalog;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -43,7 +44,7 @@ class KitMaterial
             '%s : %s %s/m²',
             $this->material?->getName() ?? 'Matériau',
             $this->quantity ?? 0,
-            $this->material?->getUnit() ?? '',
+            UnitCatalog::symbol($this->material?->getUnit(), 'metric'),
         );
     }
 

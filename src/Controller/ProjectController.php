@@ -199,8 +199,11 @@ final class ProjectController extends AbstractController
             $measurement->setZone($selectedZone);
         }
 
+        $user = $this->getUser();
+        $unitSystem = $user instanceof User ? $user->getUnitSystem() : 'metric';
         $form = $this->createForm(MeasurementType::class, $measurement, [
             'action' => $this->generateUrl('app_project_measurement_add', ['id' => $project->getId()]),
+            'unit_system' => $unitSystem,
         ]);
         $form->handleRequest($request);
 
@@ -214,7 +217,8 @@ final class ProjectController extends AbstractController
                     $this->addFlash('error', 'La surface calculée ne peut pas dépasser 9999,9 m².');
                     return $this->render('home/project_measurements.html.twig', [
                         'project' => $project,
-                        'measurementForm' => $form,
+                        'zones' => $project->getZones(),
+                        'measurementForm' => $form->createView(),
                         'selectedZone' => $selectedZone,
                     ]);
                 }

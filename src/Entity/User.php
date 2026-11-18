@@ -40,6 +40,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 5, options: ['default' => 'fr'])]
     private string $locale = 'fr';
 
+    #[ORM\Column(length: 16, options: ['default' => 'metric'])]
+    private string $unitSystem = 'metric';
+
     public function getId(): ?int
     {
         return $this->id;
@@ -147,6 +150,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setLocale(string $locale): static
     {
         $this->locale = $locale;
+
+        return $this;
+    }
+
+    public function getUnitSystem(): string
+    {
+        return $this->unitSystem;
+    }
+
+    public function setUnitSystem(string $unitSystem): static
+    {
+        if (!in_array($unitSystem, ['metric', 'imperial'], true)) {
+            throw new \InvalidArgumentException(sprintf('Unsupported unit system "%s".', $unitSystem));
+        }
+
+        $this->unitSystem = $unitSystem;
 
         return $this;
     }
