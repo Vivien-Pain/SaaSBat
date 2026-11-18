@@ -8,6 +8,7 @@
     {{ form_start(profileForm, {'action': path('app_profile_update'), 'method': 'POST', 'attr': {'class': 'form-card'}}) }}
         <h2 class="form-section-title">Informations personnelles</h2>
         <div class="form-row">{{ component('form_field', { field: profileForm.name }) }}{{ component('form_field', { field: profileForm.email }) }}</div>
+        {{ component('form_field', { field: profileForm.locale }) }}
         <h2 class="form-section-title">Informations de l’entreprise</h2>
         <div class="form-row">{{ component('form_field', { field: profileForm.companyName }) }}{{ component('form_field', { field: profileForm.companySiret }) }}</div>
         {{ component('form_field', { field: profileForm.companyAddress }) }}

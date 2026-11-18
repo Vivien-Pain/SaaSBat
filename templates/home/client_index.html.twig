@@ -9,13 +9,22 @@
             <a class="button-primary" href="{{ path('app_client_new') }}">＋ &nbsp; Nouveau client</a>
         </header>
         {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
+        <form class="list-filters" method="get" action="{{ path('app_clients') }}">
+            <label class="list-filter-search" for="client-search">
+                <span>Rechercher un client par nom</span>
+                <input id="client-search" type="search" name="q" value="{{ search }}" placeholder="Ex. Martin">
+            </label>
+            <button class="button-primary" type="submit">Rechercher</button>
+            {% if search %}<a class="button-secondary" href="{{ path('app_clients') }}">Effacer</a>{% endif %}
+        </form>
         {% if clients is empty %}
             <div class="empty-state">
-                <p class="empty-icon">♧</p><h2>Ton carnet est vide</h2>
-                <p>Ajoute un client pour pouvoir lui associer un chantier.</p>
-                <a class="button-primary" href="{{ path('app_client_new') }}">Ajouter un client</a>
+                <p class="empty-icon">♧</p><h2>{{ search ? 'Aucun client trouvé' : 'Ton carnet est vide' }}</h2>
+                <p>{{ search ? 'Aucun client ne correspond à cette recherche. Essaie un autre nom ou efface la recherche.' : 'Ajoute un client pour pouvoir lui associer un chantier.' }}</p>
+                {% if search %}<a class="button-secondary" href="{{ path('app_clients') }}">Effacer la recherche</a>{% else %}<a class="button-primary" href="{{ path('app_client_new') }}">Ajouter un client</a>{% endif %}
             </div>
         {% else %}
+            <p class="list-results-count">{{ clients|length }} client{{ clients|length > 1 ? 's' : '' }}</p>
             <div class="card-grid">
                 {% for client in clients %}
                     <article class="client-card">

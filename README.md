@@ -354,8 +354,8 @@ Les entités `Quote` et `QuoteLine` restent à créer.
 - Les mots de passe sont hashés par le système de sécurité Symfony.
 - L'e-mail utilisateur est unique.
 - Les variables sensibles doivent être fournies par l'environnement.
-- `APP_SECRET`, les secrets Mercure et les mots de passe de base de données
-  doivent être remplacés avant toute mise en production.
+- `APP_SECRET` et les mots de passe de base de données doivent être remplacés
+  avant toute mise en production.
 - Le profil `prod` utilise une image FrankenPHP dédiée et des dépendances
   Composer sans les paquets de développement.
 - Les uploads de photos doivent être contrôlés et stockés selon une stratégie

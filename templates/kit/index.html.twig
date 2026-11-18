@@ -8,13 +8,23 @@
         <header class="page-header">
             <div><p class="eyebrow">Catalogue</p><h1 class="page-title">Kits d'ouvrages</h1></div>
         </header>
+        <form class="list-filters" method="get" action="{{ path('app_kits') }}">
+            <label class="list-filter-search" for="kit-search">
+                <span>Rechercher un kit ou un matériau</span>
+                <input id="kit-search" type="search" name="q" value="{{ search }}" placeholder="Ex. isolation, laine de verre">
+            </label>
+            <button class="button-primary" type="submit">Rechercher</button>
+            {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">Effacer</a>{% endif %}
+        </form>
         {% if kits is empty %}
             <div class="empty-state">
                 <p class="empty-icon">◇</p>
-                <h2>Aucun kit disponible</h2>
-                <p>Les kits ajoutés au catalogue apparaîtront ici avec leur temps de pose et leur composition.</p>
+                <h2>{{ search ? 'Aucun kit trouvé' : 'Aucun kit disponible' }}</h2>
+                <p>{{ search ? 'Aucun kit ou matériau ne correspond à cette recherche. Essaie un autre terme ou efface la recherche.' : 'Les kits ajoutés au catalogue apparaîtront ici avec leur temps de pose et leur composition.' }}</p>
+                {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">Effacer la recherche</a>{% endif %}
             </div>
         {% else %}
+            <p class="list-results-count">{{ kits|length }} kit{{ kits|length > 1 ? 's' : '' }}</p>
             <div class="card-grid">
                 {% for kit in kits %}
                     <article class="client-card kit-card">

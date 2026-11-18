@@ -12,6 +12,12 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 - [ ] Génération des calculs : définir le taux horaire de l'entreprise, puis calculer les quantités de matériaux, la main-d'œuvre et les totaux à partir des cotes et des kits.
 - [ ] Devis PDF détaillé : créer Quote et QuoteLine, vérifier la présence du profil entreprise, puis générer le PDF avec les informations légales, le client, le détail et le total.
 
+## Recherche et filtres
+
+- [x] Devis / chantiers : recherche par nom de chantier ou de client, et filtre sur tous les états disponibles (brouillon, en préparation, envoyé, terminé) ou tous les états.
+- [x] Clients : recherche par nom.
+- [x] Kits d'ouvrages : recherche par nom de kit ou de matériau.
+
 ## N.T.H. (hors MVP)
 
 - [ ] Bon de commande séparé : générer une liste exportable des matériaux et quantités.
@@ -23,3 +29,4 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 1. Tester le catalogue sur un exemple réel de kit et matériaux.
 2. Définir le taux horaire de l'entreprise, puis implémenter et tester les calculs à partir des surfaces.
 3. Créer les devis et leurs lignes, puis générer le PDF avec les informations légales.
+

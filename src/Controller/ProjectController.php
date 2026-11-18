@@ -21,6 +21,8 @@ use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 final class ProjectController extends AbstractController
 {
+    private const PROJECT_STATUSES = ['draft', 'in_progress', 'sent', 'completed'];
+
     #[Route('/chantiers', name: 'app_projects', methods: ['GET'])]
     public function index(Request $request, ProjectRepository $projectRepository): Response
     {
@@ -30,16 +32,34 @@ final class ProjectController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $showCompleted = $request->query->getBoolean('show_completed');
+        $search = trim($request->query->getString('q'));
+        $status = $request->query->getString('status');
+        if ('' === $status) {
+            $status = $request->query->getBoolean('show_completed') ? 'all' : 'active';
+        }
+        if (!in_array($status, ['active', 'all', ...self::PROJECT_STATUSES], true)) {
+            throw $this->createNotFoundException('Cet état de chantier n’existe pas.');
+        }
+
         $projectsQuery = $projectRepository->createQueryBuilder('p')
             ->join('p.client', 'c')
             ->andWhere('c.company = :company')
             ->setParameter('company', $user->getCompany());
 
-        if (!$showCompleted) {
+        if ('active' === $status) {
             $projectsQuery
                 ->andWhere('p.status != :completedStatus')
                 ->setParameter('completedStatus', 'completed');
+        } elseif ('all' !== $status) {
+            $projectsQuery
+                ->andWhere('p.status = :status')
+                ->setParameter('status', $status);
+        }
+
+        if ('' !== $search) {
+            $projectsQuery
+                ->andWhere('LOWER(p.name) LIKE LOWER(:search) OR LOWER(c.fullName) LIKE LOWER(:search)')
+                ->setParameter('search', '%'.$search.'%');
         }
 
         $projects = $projectsQuery
@@ -49,7 +69,8 @@ final class ProjectController extends AbstractController
 
         return $this->render('home/project_index.html.twig', [
             'projects' => $projects,
-            'showCompleted' => $showCompleted,
+            'search' => $search,
+            'status' => $status,
         ]);
     }
 

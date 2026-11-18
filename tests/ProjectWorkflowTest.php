@@ -5,6 +5,9 @@ namespace App\Tests;
 use App\Entity\Kit;
 use App\Entity\KitMaterial;
 use App\Entity\Material;
+use App\Entity\Client as ProjectClient;
+use App\Entity\Company;
+use App\Entity\Project;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -79,6 +82,90 @@ final class ProjectWorkflowTest extends WebTestCase
         self::assertSelectorTextContains('.kit-material-list', 'Enduit (kg)');
         self::assertSelectorTextContains('.kit-material-list', '5,000');
         self::assertSelectorExists('.sidebar-link[href="/kits"].is-active');
+    }
+
+    public function testListsCanBeSearchedAndProjectsFilteredByEachStatus(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Entreprise Filtres')
+            ->setSiret('12345678901234');
+        $user = (new User())
+            ->setEmail('filters@example.test')
+            ->setPassword('unused-password')
+            ->setName('Filtres Test')
+            ->setCompany($company);
+        $alice = (new ProjectClient())
+            ->setFullName('Alice Martin')
+            ->setCompany($company);
+        $bob = (new ProjectClient())
+            ->setFullName('Bob Durand')
+            ->setCompany($company);
+
+        $entityManager->persist($company);
+        $entityManager->persist($user);
+        $entityManager->persist($alice);
+        $entityManager->persist($bob);
+
+        foreach (['draft', 'in_progress', 'sent', 'completed'] as $status) {
+            $entityManager->persist(
+                (new Project())
+                    ->setName('Chantier '.$status)
+                    ->setClient($alice)
+                    ->setStatus($status),
+            );
+        }
+        $entityManager->persist(
+            (new Project())
+                ->setName('Chantier Bob')
+                ->setClient($bob)
+                ->setStatus('draft'),
+        );
+
+        $kit = (new Kit())
+            ->setName('Isolation intérieure')
+            ->setLaborTime(0.5);
+        $material = (new Material())
+            ->setName('Laine de verre')
+            ->setUnit('m²')
+            ->setUnitPrice('8.00');
+        $kitMaterial = (new KitMaterial())
+            ->setMaterial($material)
+            ->setQuantity(1.0);
+        $kit->addKitMaterial($kitMaterial);
+        $entityManager->persist($kit);
+        $entityManager->persist($material);
+        $entityManager->persist($kitMaterial);
+        $entityManager->flush();
+
+        $client->loginUser($user);
+
+        $client->request('GET', '/clients?q=alice');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.client-card', 'Alice Martin');
+        self::assertSelectorTextNotContains('.client-card', 'Bob Durand');
+
+        $client->request('GET', '/kits?q=verre');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.client-card', 'Isolation intérieure');
+        self::assertSelectorTextContains('.kit-material-list', 'Laine de verre');
+
+        $client->request('GET', '/chantiers?status=sent&q=alice');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.project-list', 'Chantier sent');
+        self::assertSelectorTextNotContains('.project-list', 'Chantier completed');
+
+        foreach (['draft', 'in_progress', 'sent', 'completed'] as $status) {
+            $client->request('GET', '/chantiers?status='.$status.'&q=alice');
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('.project-list', 'Chantier '.$status);
+            self::assertSelectorTextNotContains('.project-list', 'Chantier Bob');
+        }
+
+        $client->request('GET', '/chantiers?status=all');
+        self::assertResponseIsSuccessful();
+        self::assertCount(5, $client->getCrawler()->filter('.project-row'));
     }
 
     public function testArtisanCanManageAProjectFromRegistrationToMeasurements(): void

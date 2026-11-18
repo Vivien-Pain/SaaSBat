@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -29,6 +30,14 @@ class ProfileFormType extends AbstractType
                 'constraints' => [
                     new NotBlank(message: 'Veuillez entrer votre adresse email'),
                     new Email(message: 'Veuillez entrer une adresse email valide.'),
+                ],
+            ])
+            ->add('locale', ChoiceType::class, [
+                'label' => 'Langue de l’interface',
+                'choices' => [
+                    'Français' => 'fr',
+                    'English' => 'en',
+                    'Español' => 'es',
                 ],
             ])
             ->add('companyName', TextType::class, [
