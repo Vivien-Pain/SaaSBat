@@ -26,6 +26,10 @@ class KitMaterial
 
     #[ORM\Column]
     #[Assert\Positive(message: 'La quantité par m² doit être supérieure à zéro.')]
+    #[Assert\LessThanOrEqual(
+        value: 100.0,
+        message: 'La quantité par m² ne peut pas dépasser 3 chiffres.',
+    )]
     private ?float $quantity = null;
 
     public function getId(): ?int

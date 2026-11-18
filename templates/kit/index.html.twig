@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Kits d'ouvrages - SpeedBat{% endblock %}
+{% block body %}
+<div class="app-shell">
+    {{ component('Sidebar') }}
+    <main class="client-main"><div class="client-main-centered">
+        <header class="page-header">
+            <div><p class="eyebrow">Catalogue</p><h1 class="page-title">Kits d'ouvrages</h1></div>
+        </header>
+        {% if kits is empty %}
+            <div class="empty-state">
+                <p class="empty-icon">◇</p>
+                <h2>Aucun kit disponible</h2>
+                <p>Les kits ajoutés au catalogue apparaîtront ici avec leur temps de pose et leur composition.</p>
+            </div>
+        {% else %}
+            <div class="card-grid">
+                {% for kit in kits %}
+                    <article class="client-card kit-card">
+                        <div class="card-topline">
+                            <span class="avatar">◇</span>
+                            <span class="badge">{{ kit.kitMaterials|length }} matériau{{ kit.kitMaterials|length > 1 ? 'x' : '' }}</span>
+                        </div>
+                        <h2 class="card-title">{{ kit.name }}</h2>
+                        <p class="kit-labor-time">
+                            <span>Temps de pose</span>
+                            <strong>{{ kit.laborTime|number_format(1, ',', ' ') }} h/m²</strong>
+                        </p>
+                        <div class="kit-composition">
+                            <h3>Composition par m²</h3>
+                            {% if kit.kitMaterials is empty %}
+                                <p class="card-text">Aucun matériau n'est associé à ce kit pour le moment.</p>
+                            {% else %}
+                                <ul class="kit-material-list">
+                                    {% for kitMaterial in kit.kitMaterials %}
+                                        <li>
+                                            <div class="kit-material-name">
+                                                <strong>{{ kitMaterial.material.name }}</strong>
+                                                {% if kitMaterial.material.unit %}
+                                                    <span>Unité : {{ kitMaterial.material.unit }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="kit-material-quantity">
+                                                <strong>{{ kitMaterial.quantity|number_format(1, ',', ' ') }}</strong>
+                                                <span>par m²</span>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div></main>
+</div>
+{% endblock %}

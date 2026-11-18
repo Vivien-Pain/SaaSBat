@@ -9,9 +9,9 @@
         <a class="sidebar-link {{ app.request.attributes.get('_route') starts with 'app_client' ? 'is-active' : '' }}" href="{{ path('app_clients') }}">
             <span class="sidebar-icon">♧</span><span class="sidebar-label">Clients</span>
         </a>
-        <span class="sidebar-link sidebar-link-disabled" title="Fonctionnalité bientôt disponible" aria-disabled="true">
+        <a class="sidebar-link {{ app.request.attributes.get('_route') starts with 'app_kit' ? 'is-active' : '' }}" href="{{ path('app_kits') }}">
             <span class="sidebar-icon">◇</span><span class="sidebar-label">Kits d'ouvrages</span>
-        </span>
+        </a>
     </nav>
 
     {% if app.user %}

@@ -2,6 +2,10 @@
 
 namespace App\Tests;
 
+use App\Entity\Kit;
+use App\Entity\KitMaterial;
+use App\Entity\Material;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -29,7 +33,7 @@ final class ProjectWorkflowTest extends WebTestCase
     {
         $client = $this->client;
 
-        foreach (['/chantiers', '/clients', '/profil'] as $path) {
+        foreach (['/chantiers', '/clients', '/kits', '/profil'] as $path) {
             $client->request('GET', $path);
 
             self::assertResponseRedirects('/login');
@@ -38,6 +42,43 @@ final class ProjectWorkflowTest extends WebTestCase
         $client->request('GET', '/admin');
 
         self::assertResponseRedirects('/admin/login');
+    }
+
+    public function testAuthenticatedArtisanCanViewKitComposition(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $user = (new User())
+            ->setEmail('kits@example.test')
+            ->setPassword('unused-password')
+            ->setName('Kit Test');
+        $kit = (new Kit())
+            ->setName('Enduit de finition')
+            ->setLaborTime(0.25);
+        $material = (new Material())
+            ->setName('Enduit')
+            ->setUnit('kg')
+            ->setUnitPrice('2.50');
+        $kitMaterial = (new KitMaterial())
+            ->setMaterial($material)
+            ->setQuantity(5.0);
+        $kit->addKitMaterial($kitMaterial);
+
+        $entityManager->persist($user);
+        $entityManager->persist($kit);
+        $entityManager->persist($material);
+        $entityManager->persist($kitMaterial);
+        $entityManager->flush();
+
+        $client->loginUser($user);
+        $client->request('GET', '/kits');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', "Kits d'ouvrages");
+        self::assertSelectorTextContains('.client-card', 'Enduit de finition');
+        self::assertSelectorTextContains('.kit-material-list', 'Enduit (kg)');
+        self::assertSelectorTextContains('.kit-material-list', '5,000');
+        self::assertSelectorExists('.sidebar-link[href="/kits"].is-active');
     }
 
     public function testArtisanCanManageAProjectFromRegistrationToMeasurements(): void
