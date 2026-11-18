@@ -1,18 +1,18 @@
 {% extends 'base.html.twig' %}
-{% block title %}Connexion administration - SpeedBat{% endblock %}
+{% block title %}{{ 'Connexion administration - SpeedBat'|trans }}{% endblock %}
 {% block body %}
 <div class="auth-layout">
-    <aside class="auth-aside">{{ component('Brand') }}<div class="auth-copy"><h2>Votre espace<br><span>administration.</span></h2><p>Gérez les utilisateurs et les entreprises de votre application SpeedBat.</p><div class="auth-features"><div>✓ &nbsp; Gestion des utilisateurs</div><div>✓ &nbsp; Gestion des entreprises</div><div>✓ &nbsp; Administration sécurisée</div></div></div><div class="auth-footer">© {{ "now"|date("Y") }} SpeedBat</div></aside>
+    <aside class="auth-aside">{{ component('Brand') }}<div class="auth-copy"><h2>{{ 'Votre espace'|trans }}<br><span>{{ 'administration.'|trans }}</span></h2><p>{{ 'Gérez les utilisateurs et les entreprises de votre application SpeedBat.'|trans }}</p><div class="auth-features"><div>✓ &nbsp; {{ 'Gestion des utilisateurs'|trans }}</div><div>✓ &nbsp; {{ 'Gestion des entreprises'|trans }}</div><div>✓ &nbsp; {{ 'Administration sécurisée'|trans }}</div></div></div><div class="auth-footer">© {{ "now"|date("Y") }} SpeedBat</div></aside>
     <main class="auth-main"><div class="auth-container">
         <form method="post" action="{{ path('admin_login') }}">
-            {% if error %}<div class="form-errors">Identifiants invalides.</div>{% endif %}
-            <p class="eyebrow">Espace administration</p><h1>Connexion admin</h1><p class="auth-subtitle">Accédez à votre tableau de bord</p>
-            <div class="auth-form-row"><label for="admin_username">Email</label><input type="email" value="{{ last_username }}" name="_username" id="admin_username" autocomplete="email" required autofocus></div>
-            <div class="auth-form-row"><label for="admin_password">Mot de passe</label><input type="password" name="_password" id="admin_password" autocomplete="current-password" required></div>
+            {% if error %}<div class="form-errors">{{ 'Identifiants invalides.'|trans }}</div>{% endif %}
+            <p class="eyebrow">{{ 'Espace administration'|trans }}</p><h1>{{ 'Connexion admin'|trans }}</h1><p class="auth-subtitle">{{ 'Accédez à votre tableau de bord'|trans }}</p>
+            <div class="auth-form-row"><label for="admin_username">{{ 'Email'|trans }}</label><input type="email" value="{{ last_username }}" name="_username" id="admin_username" autocomplete="email" required autofocus></div>
+            <div class="auth-form-row"><label for="admin_password">{{ 'Mot de passe'|trans }}</label><input type="password" name="_password" id="admin_password" autocomplete="current-password" required></div>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            {{ component('Button', { type: 'submit', label: 'Se connecter' }) }}
+            {{ component('Button', { type: 'submit', label: 'Se connecter'|trans }) }}
         </form>
-        <p class="auth-footer-link"><a href="{{ path('app_login') }}">Retour à la connexion utilisateur</a></p>
+        <p class="auth-footer-link"><a href="{{ path('app_login') }}">{{ 'Retour à la connexion utilisateur'|trans }}</a></p>
     </div></main>
 </div>
 {% endblock %}

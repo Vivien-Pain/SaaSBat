@@ -1,17 +1,17 @@
 {% extends 'base.html.twig' %}
-{% block title %}Créer un compte - SpeedBat{% endblock %}
+{% block title %}{{ 'Créer un compte - SpeedBat'|trans }}{% endblock %}
 {% block body %}
 <main class="register-page"><div class="register-container">
     {{ component('Brand') }}
-    <h1>Créer un compte</h1><p class="register-subtitle">Vous configurerez votre entreprise juste après.</p>
+    <h1>{{ 'Créer un compte'|trans }}</h1><p class="register-subtitle">{{ 'Vous configurerez votre entreprise juste après.'|trans }}</p>
     {{ form_errors(registrationForm, {'attr': {'class': 'form-errors'}}) }}
     {{ form_start(registrationForm, {'attr': {'class': 'register-grid'}}) }}
         {{ component('form_field', { field: registrationForm.name }) }}{{ component('form_field', { field: registrationForm.email }) }}
         {{ component('form_field', { field: registrationForm.companyName }) }}{{ component('form_field', { field: registrationForm.siret }) }}
         <div class="register-wide">{{ component('form_field', { field: registrationForm.plainPassword }) }}</div>
         <div class="terms register-wide">{{ form_widget(registrationForm.agreeTerms) }}{{ form_label(registrationForm.agreeTerms) }}</div>
-        <div class="register-wide">{{ component('Button', { type: 'submit', label: 'Créer mon compte →' }) }}</div>
+        <div class="register-wide">{{ component('Button', { type: 'submit', label: 'Créer mon compte →'|trans }) }}</div>
     {{ form_end(registrationForm) }}
-    <p class="auth-footer-link">Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+    <p class="auth-footer-link">{{ 'Déjà un compte ?'|trans }} <a href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a></p>
 </div></main>
 {% endblock %}

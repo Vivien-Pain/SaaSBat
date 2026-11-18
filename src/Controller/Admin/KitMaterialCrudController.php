@@ -22,8 +22,8 @@ class KitMaterialCrudController extends AbstractCrudController
             AssociationField::new('kit', 'Kit'),
             AssociationField::new('material', 'Matériau'),
             NumberField::new('quantity', 'Quantité par m²')
-                ->setNumDecimals(3)
-                ->setFormTypeOption('attr', ['max' => 100.0]),
+                ->setNumDecimals(1)
+                ->setFormTypeOption('attr', ['step' => '0.1', 'min' => 0.1, 'max' => 9999.9]),
         ];
     }
 }

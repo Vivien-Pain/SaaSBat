@@ -1,36 +1,36 @@
 {% extends 'base.html.twig' %}
-{% block title %}Mes chantiers - SpeedBat{% endblock %}
+{% block title %}{{ 'Mes chantiers - SpeedBat'|trans }}{% endblock %}
 {% block body %}
 <div class="app-shell">
     {{ component('Sidebar') }}
     <main class="client-main"><div class="client-main-centered">
-        <header class="page-header"><div><h1 class="page-title">Mes chantiers</h1></div><div class="page-header-actions"><a class="button-primary" href="{{ path('app_project_new') }}">＋ &nbsp; Nouveau</a></div></header>
-        {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
-        {% for message in app.flashes('error') %}<p class="form-errors">{{ message }}</p>{% endfor %}
+        <header class="page-header"><div><h1 class="page-title">{{ 'Mes chantiers'|trans }}</h1></div><div class="page-header-actions"><a class="button-primary" href="{{ path('app_project_new') }}">＋ &nbsp; {{ 'Nouveau'|trans }}</a></div></header>
+        {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
+        {% for message in app.flashes('error') %}<p class="form-errors">{{ message|trans }}</p>{% endfor %}
         <form class="list-filters project-list-filters" method="get" action="{{ path('app_projects') }}">
             <label class="list-filter-search" for="project-search">
-                <span>Rechercher un chantier ou un client</span>
-                <input id="project-search" type="search" name="q" value="{{ search }}" placeholder="Ex. rénovation, Martin">
+                <span>{{ 'Rechercher un chantier ou un client'|trans }}</span>
+                <input id="project-search" type="search" name="q" value="{{ search }}" placeholder="{{ 'Ex. rénovation, Martin'|trans }}">
             </label>
             <label class="list-filter-status" for="project-status-filter">
-                <span>État du chantier</span>
+                <span>{{ 'État du chantier'|trans }}</span>
                 <select id="project-status-filter" name="status">
-                    <option value="active" {{ status == 'active' ? 'selected' : '' }}>En cours (hors terminés)</option>
-                    <option value="all" {{ status == 'all' ? 'selected' : '' }}>Tous les états</option>
-                    <option value="draft" {{ status == 'draft' ? 'selected' : '' }}>Brouillon</option>
-                    <option value="in_progress" {{ status == 'in_progress' ? 'selected' : '' }}>En préparation</option>
-                    <option value="sent" {{ status == 'sent' ? 'selected' : '' }}>Envoyé</option>
-                    <option value="completed" {{ status == 'completed' ? 'selected' : '' }}>Terminé</option>
+                    <option value="active" {{ status == 'active' ? 'selected' : '' }}>{{ 'En cours (hors terminés)'|trans }}</option>
+                    <option value="all" {{ status == 'all' ? 'selected' : '' }}>{{ 'Tous les états'|trans }}</option>
+                    <option value="draft" {{ status == 'draft' ? 'selected' : '' }}>{{ 'Brouillon'|trans }}</option>
+                    <option value="in_progress" {{ status == 'in_progress' ? 'selected' : '' }}>{{ 'En préparation'|trans }}</option>
+                    <option value="sent" {{ status == 'sent' ? 'selected' : '' }}>{{ 'Envoyé'|trans }}</option>
+                    <option value="completed" {{ status == 'completed' ? 'selected' : '' }}>{{ 'Terminé'|trans }}</option>
                 </select>
             </label>
-            <button class="button-primary" type="submit">Filtrer</button>
-            {% if search or status != 'active' %}<a class="button-secondary" href="{{ path('app_projects') }}">Effacer</a>{% endif %}
+            <button class="button-primary" type="submit">{{ 'Filtrer'|trans }}</button>
+            {% if search or status != 'active' %}<a class="button-secondary" href="{{ path('app_projects') }}">{{ 'Effacer'|trans }}</a>{% endif %}
         </form>
         {% if projects is empty %}
-            <div class="empty-state"><p class="empty-icon">⌂</p><h2>{{ search or status not in ['active', 'all'] ? 'Aucun résultat' : (status == 'active' ? 'Aucun chantier en cours' : 'Aucun chantier pour le moment') }}</h2><p>{{ search or status not in ['active', 'all'] ? 'Aucun chantier ne correspond à ces filtres. Essaie une autre recherche ou efface les filtres.' : (status == 'active' ? 'Les chantiers terminés sont masqués. Affiche tous les états pour les retrouver.' : 'Crée ton premier chantier pour organiser tes zones, tes photos et tes prises de cotes.') }}</p>{% if search or status not in ['active', 'all'] %}<a class="button-secondary" href="{{ path('app_projects') }}">Effacer les filtres</a>{% elseif status == 'active' %}<a class="button-secondary" href="{{ path('app_projects', {status: 'all'}) }}">Afficher tous les états</a>{% else %}<a class="button-primary" href="{{ path('app_project_new') }}">Créer mon premier chantier</a>{% endif %}</div>
+            <div class="empty-state"><p class="empty-icon">⌂</p><h2>{{ (search or status not in ['active', 'all'] ? 'Aucun résultat' : (status == 'active' ? 'Aucun chantier en cours' : 'Aucun chantier pour le moment'))|trans }}</h2><p>{{ (search or status not in ['active', 'all'] ? 'Aucun chantier ne correspond à ces filtres. Essaie une autre recherche ou efface les filtres.' : (status == 'active' ? 'Les chantiers terminés sont masqués. Affiche tous les états pour les retrouver.' : 'Crée ton premier chantier pour organiser tes zones, tes photos et tes prises de cotes.'))|trans }}</p>{% if search or status not in ['active', 'all'] %}<a class="button-secondary" href="{{ path('app_projects') }}">{{ 'Effacer les filtres'|trans }}</a>{% elseif status == 'active' %}<a class="button-secondary" href="{{ path('app_projects', {status: 'all'}) }}">{{ 'Afficher tous les états'|trans }}</a>{% else %}<a class="button-primary" href="{{ path('app_project_new') }}">{{ 'Créer mon premier chantier'|trans }}</a>{% endif %}</div>
         {% else %}
-            <p class="list-results-count">{{ projects|length }} chantier{{ projects|length > 1 ? 's' : '' }}</p>
-            <div class="project-list">{% for project in projects %}<a class="project-row project-row-{{ project.status }}" href="{{ path('app_project_show', {id: project.id}) }}"><span class="project-row-icon">⌂</span><span class="project-row-copy"><strong>{{ project.name }}</strong><small>{{ project.client.fullName }}{% if project.client.address %} · {{ project.client.address }}{% endif %}</small></span><span class="project-status project-status-{{ project.status }}">{{ project.status == 'completed' ? 'Terminé' : (project.status == 'sent' ? 'Envoyé' : (project.status == 'in_progress' ? 'En préparation' : 'Brouillon')) }}</span><span class="project-row-arrow">→</span></a>{% endfor %}</div>
+            <p class="list-results-count">{{ projects|length }} {{ (projects|length == 1 ? 'chantier' : 'chantiers')|trans }}</p>
+            <div class="project-list">{% for project in projects %}<a class="project-row project-row-{{ project.status }}" href="{{ path('app_project_show', {id: project.id}) }}"><span class="project-row-icon">⌂</span><span class="project-row-copy"><strong>{{ project.name }}</strong><small>{{ project.client.fullName }}{% if project.client.address %} · {{ project.client.address }}{% endif %}</small></span><span class="project-status project-status-{{ project.status }}">{{ (project.status == 'completed' ? 'Terminé' : (project.status == 'sent' ? 'Envoyé' : (project.status == 'in_progress' ? 'En préparation' : 'Brouillon')))|trans }}</span><span class="project-row-arrow">→</span></a>{% endfor %}</div>
         {% endif %}
     </div></main>
 </div>

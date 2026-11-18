@@ -27,8 +27,8 @@ class KitMaterial
     #[ORM\Column]
     #[Assert\Positive(message: 'La quantité par m² doit être supérieure à zéro.')]
     #[Assert\LessThanOrEqual(
-        value: 100.0,
-        message: 'La quantité par m² ne peut pas dépasser 3 chiffres.',
+        value: 9999.9,
+        message: 'La quantité par m² ne peut pas dépasser 9999,9.',
     )]
     private ?float $quantity = null;
 
@@ -78,7 +78,7 @@ class KitMaterial
 
     public function setQuantity(float $quantity): static
     {
-        $this->quantity = $quantity;
+        $this->quantity = round($quantity, 1);
 
         return $this;
     }

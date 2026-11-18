@@ -4,13 +4,13 @@
 
     <nav class="sidebar-nav">
         <a class="sidebar-link {{ app.request.attributes.get('_route') starts with 'app_project' or app.request.attributes.get('_route') == 'app_home' ? 'is-active' : '' }}" href="{{ path('app_projects') }}">
-            <span class="sidebar-icon">⌂</span><span class="sidebar-label">Chantiers</span>
+            <span class="sidebar-icon">⌂</span><span class="sidebar-label">{{ 'Chantiers'|trans }}</span>
         </a>
         <a class="sidebar-link {{ app.request.attributes.get('_route') starts with 'app_client' ? 'is-active' : '' }}" href="{{ path('app_clients') }}">
-            <span class="sidebar-icon">♧</span><span class="sidebar-label">Clients</span>
+            <span class="sidebar-icon">♧</span><span class="sidebar-label">{{ 'Clients'|trans }}</span>
         </a>
         <a class="sidebar-link {{ app.request.attributes.get('_route') starts with 'app_kit' ? 'is-active' : '' }}" href="{{ path('app_kits') }}">
-            <span class="sidebar-icon">◇</span><span class="sidebar-label">Kits d'ouvrages</span>
+            <span class="sidebar-icon">◇</span><span class="sidebar-label">{{ "Kits d'ouvrages"|trans }}</span>
         </a>
     </nav>
 
@@ -22,8 +22,8 @@
                 <span class="account-chevron">⌄</span>
             </summary>
             <div class="account-menu">
-                <a href="{{ path('app_profile') }}">Modifier mon profil</a>
-                <a href="{{ path('app_logout') }}">Se déconnecter</a>
+                <a href="{{ path('app_profile') }}">{{ 'Modifier mon profil'|trans }}</a>
+                <a href="{{ path('app_logout') }}">{{ 'Se déconnecter'|trans }}</a>
             </div>
         </details>
     {% endif %}

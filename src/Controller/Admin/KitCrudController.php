@@ -22,7 +22,8 @@ class KitCrudController extends AbstractCrudController
             IdField::new('id')->hideOnForm(),
             TextField::new('name', 'Nom du kit'),
             NumberField::new('laborTime', 'Temps de pose (heures / m²)')
-                ->setNumDecimals(3),
+                ->setNumDecimals(1)
+                ->setFormTypeOption('attr', ['step' => '0.1', 'min' => 0, 'max' => 9999.9]),
             AssociationField::new('kitMaterials', 'Composition')
                 ->onlyOnDetail(),
         ];

@@ -22,6 +22,10 @@ class Kit
 
     #[ORM\Column]
     #[Assert\PositiveOrZero(message: 'Le temps de pose ne peut pas être négatif.')]
+    #[Assert\LessThanOrEqual(
+        value: 9999.9,
+        message: 'Le temps de pose ne peut pas dépasser 9999,9.',
+    )]
     private ?float $laborTime = null;
 
     /**
@@ -64,7 +68,7 @@ class Kit
 
     public function setLaborTime(float $laborTime): static
     {
-        $this->laborTime = $laborTime;
+        $this->laborTime = round($laborTime, 1);
 
         return $this;
     }

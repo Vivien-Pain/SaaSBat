@@ -1,46 +1,47 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Kits d'ouvrages - SpeedBat{% endblock %}
+{% block title %}{{ "Kits d'ouvrages - SpeedBat"|trans }}{% endblock %}
 {% block body %}
 <div class="app-shell">
     {{ component('Sidebar') }}
     <main class="client-main"><div class="client-main-centered">
         <header class="page-header">
-            <div><p class="eyebrow">Catalogue</p><h1 class="page-title">Kits d'ouvrages</h1></div>
+            <div><p class="eyebrow">{{ 'Catalogue'|trans }}</p><h1 class="page-title">{{ "Kits d'ouvrages"|trans }}</h1></div>
         </header>
         <form class="list-filters" method="get" action="{{ path('app_kits') }}">
             <label class="list-filter-search" for="kit-search">
-                <span>Rechercher un kit ou un matériau</span>
-                <input id="kit-search" type="search" name="q" value="{{ search }}" placeholder="Ex. isolation, laine de verre">
+                <span>{{ 'Rechercher un kit ou un matériau'|trans }}</span>
+                <input id="kit-search" type="search" name="q" value="{{ search }}" placeholder="{{ 'Ex. isolation, laine de verre'|trans }}">
             </label>
-            <button class="button-primary" type="submit">Rechercher</button>
-            {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">Effacer</a>{% endif %}
+            <button class="button-primary" type="submit">{{ 'Rechercher'|trans }}</button>
+            {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">{{ 'Effacer'|trans }}</a>{% endif %}
         </form>
         {% if kits is empty %}
             <div class="empty-state">
                 <p class="empty-icon">◇</p>
-                <h2>{{ search ? 'Aucun kit trouvé' : 'Aucun kit disponible' }}</h2>
-                <p>{{ search ? 'Aucun kit ou matériau ne correspond à cette recherche. Essaie un autre terme ou efface la recherche.' : 'Les kits ajoutés au catalogue apparaîtront ici avec leur temps de pose et leur composition.' }}</p>
-                {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">Effacer la recherche</a>{% endif %}
+                <h2>{{ (search ? 'Aucun kit trouvé' : 'Aucun kit disponible')|trans }}</h2>
+                <p>{{ (search ? 'Aucun kit ou matériau ne correspond à cette recherche. Essaie un autre terme ou efface la recherche.' : 'Les kits ajoutés au catalogue apparaîtront ici avec leur temps de pose et leur composition.')|trans }}</p>
+                {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">{{ 'Effacer la recherche'|trans }}</a>{% endif %}
             </div>
         {% else %}
-            <p class="list-results-count">{{ kits|length }} kit{{ kits|length > 1 ? 's' : '' }}</p>
+            <p class="list-results-count">{{ kits|length }} {{ (kits|length == 1 ? 'kit' : 'kits')|trans }}</p>
             <div class="card-grid">
                 {% for kit in kits %}
                     <article class="client-card kit-card">
                         <div class="card-topline">
                             <span class="avatar">◇</span>
-                            <span class="badge">{{ kit.kitMaterials|length }} matériau{{ kit.kitMaterials|length > 1 ? 'x' : '' }}</span>
+                            <span class="badge">{{ kit.kitMaterials|length }} {{ (kit.kitMaterials|length == 1 ? 'matériau' : 'matériaux')|trans }}</span>
                         </div>
                         <h2 class="card-title">{{ kit.name }}</h2>
                         <p class="kit-labor-time">
-                            <span>Temps de pose</span>
-                            <strong>{{ kit.laborTime|number_format(1, ',', ' ') }} h/m²</strong>
+                            <span>{{ 'Temps de pose'|trans }}</span>
+                            {% set laborTimeHasDecimal = kit.laborTime|round(1) != kit.laborTime|round(0) %}
+                            <strong>{{ kit.laborTime|number_format(laborTimeHasDecimal ? 1 : 0, app.request.locale == 'en' ? '.' : ',', app.request.locale == 'es' ? '.' : (app.request.locale == 'fr' ? ' ' : ',')) }} h/m²</strong>
                         </p>
                         <div class="kit-composition">
-                            <h3>Composition par m²</h3>
+                            <h3>{{ 'Composition par m²'|trans }}</h3>
                             {% if kit.kitMaterials is empty %}
-                                <p class="card-text">Aucun matériau n'est associé à ce kit pour le moment.</p>
+                                <p class="card-text">{{ "Aucun matériau n'est associé à ce kit pour le moment."|trans }}</p>
                             {% else %}
                                 <ul class="kit-material-list">
                                     {% for kitMaterial in kit.kitMaterials %}
@@ -48,12 +49,13 @@
                                             <div class="kit-material-name">
                                                 <strong>{{ kitMaterial.material.name }}</strong>
                                                 {% if kitMaterial.material.unit %}
-                                                    <span>Unité : {{ kitMaterial.material.unit }}</span>
+                                                    <span>{{ 'Unité :'|trans }} {{ kitMaterial.material.unit }}</span>
                                                 {% endif %}
                                             </div>
                                             <div class="kit-material-quantity">
-                                                <strong>{{ kitMaterial.quantity|number_format(1, ',', ' ') }}</strong>
-                                                <span>par m²</span>
+                                                {% set quantityHasDecimal = kitMaterial.quantity|round(1) != kitMaterial.quantity|round(0) %}
+                                                <strong>{{ kitMaterial.quantity|number_format(quantityHasDecimal ? 1 : 0, app.request.locale == 'en' ? '.' : ',', app.request.locale == 'es' ? '.' : (app.request.locale == 'fr' ? ' ' : ',')) }}</strong>
+                                                <span>{{ 'par m²'|trans }}</span>
                                             </div>
                                         </li>
                                     {% endfor %}

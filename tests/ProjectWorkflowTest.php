@@ -168,6 +168,68 @@ final class ProjectWorkflowTest extends WebTestCase
         self::assertCount(5, $client->getCrawler()->filter('.project-row'));
     }
 
+    public function testUserCanChooseAndKeepSpanishAsTheirInterfaceLanguage(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Empresa de prueba')
+            ->setSiret('12345678901234')
+            ->setAddress('Calle Mayor 1');
+        $user = (new User())
+            ->setEmail('locale@example.test')
+            ->setPassword('unused-password')
+            ->setName('Prueba de idioma')
+            ->setCompany($company);
+
+        $entityManager->persist($company);
+        $entityManager->persist($user);
+        $entityManager->flush();
+        $client->loginUser($user);
+
+        $client->request('GET', '/profil');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="fr"]');
+        self::assertCount(3, $client->getCrawler()->filter('select[name="profile_form[locale]"] option'));
+        self::assertSelectorExists('select[name="profile_form[locale]"] option[value="fr"]');
+        self::assertSelectorExists('select[name="profile_form[locale]"] option[value="en"]');
+        self::assertSelectorExists('select[name="profile_form[locale]"] option[value="es"]');
+
+        $profileData = [
+            'profile_form[name]' => 'Prueba de idioma',
+            'profile_form[email]' => 'locale@example.test',
+            'profile_form[companyName]' => 'Empresa de prueba',
+            'profile_form[companySiret]' => '12345678901234',
+            'profile_form[companyAddress]' => 'Calle Mayor 1',
+        ];
+        $client->submitForm('Enregistrer', $profileData + ['profile_form[locale]' => 'es']);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="es"]');
+        self::assertSelectorTextContains('h1', 'Editar mi perfil');
+
+        $client->request('GET', '/chantiers');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sidebar-label', 'Obras');
+        self::assertSelectorTextContains('.empty-state h2', 'No hay obras en curso');
+
+        $client->request('GET', '/profil');
+        $client->submitForm('Guardar', $profileData + ['profile_form[locale]' => 'en']);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="en"]');
+        self::assertSelectorTextContains('h1', 'Edit my profile');
+
+        $client->request('GET', '/chantiers');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sidebar-label', 'Projects');
+        self::assertSelectorTextContains('.empty-state h2', 'No active projects');
+    }
+
     public function testArtisanCanManageAProjectFromRegistrationToMeasurements(): void
     {
         $client = $this->client;

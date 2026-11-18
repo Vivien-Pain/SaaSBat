@@ -1,35 +1,35 @@
 {% extends 'base.html.twig' %}
-{% block title %}Mes clients - SpeedBat{% endblock %}
+{% block title %}{{ 'Mes clients - SpeedBat'|trans }}{% endblock %}
 {% block body %}
 <div class="app-shell">
     {{ component('Sidebar') }}
     <main class="client-main"><div class="client-main-centered">
         <header class="page-header">
-            <div><p class="eyebrow">Carnet d'adresses</p><h1 class="page-title">Mes clients</h1></div>
-            <a class="button-primary" href="{{ path('app_client_new') }}">＋ &nbsp; Nouveau client</a>
+            <div><p class="eyebrow">{{ "Carnet d'adresses"|trans }}</p><h1 class="page-title">{{ 'Mes clients'|trans }}</h1></div>
+            <a class="button-primary" href="{{ path('app_client_new') }}">＋ &nbsp; {{ 'Nouveau client'|trans }}</a>
         </header>
-        {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
+        {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
         <form class="list-filters" method="get" action="{{ path('app_clients') }}">
             <label class="list-filter-search" for="client-search">
-                <span>Rechercher un client par nom</span>
-                <input id="client-search" type="search" name="q" value="{{ search }}" placeholder="Ex. Martin">
+                <span>{{ 'Rechercher un client par nom'|trans }}</span>
+                <input id="client-search" type="search" name="q" value="{{ search }}" placeholder="{{ 'Ex. Martin'|trans }}">
             </label>
-            <button class="button-primary" type="submit">Rechercher</button>
-            {% if search %}<a class="button-secondary" href="{{ path('app_clients') }}">Effacer</a>{% endif %}
+            <button class="button-primary" type="submit">{{ 'Rechercher'|trans }}</button>
+            {% if search %}<a class="button-secondary" href="{{ path('app_clients') }}">{{ 'Effacer'|trans }}</a>{% endif %}
         </form>
         {% if clients is empty %}
             <div class="empty-state">
-                <p class="empty-icon">♧</p><h2>{{ search ? 'Aucun client trouvé' : 'Ton carnet est vide' }}</h2>
-                <p>{{ search ? 'Aucun client ne correspond à cette recherche. Essaie un autre nom ou efface la recherche.' : 'Ajoute un client pour pouvoir lui associer un chantier.' }}</p>
-                {% if search %}<a class="button-secondary" href="{{ path('app_clients') }}">Effacer la recherche</a>{% else %}<a class="button-primary" href="{{ path('app_client_new') }}">Ajouter un client</a>{% endif %}
+                <p class="empty-icon">♧</p><h2>{{ (search ? 'Aucun client trouvé' : 'Ton carnet est vide')|trans }}</h2>
+                <p>{{ (search ? 'Aucun client ne correspond à cette recherche. Essaie un autre nom ou efface la recherche.' : 'Ajoute un client pour pouvoir lui associer un chantier.')|trans }}</p>
+                {% if search %}<a class="button-secondary" href="{{ path('app_clients') }}">{{ 'Effacer la recherche'|trans }}</a>{% else %}<a class="button-primary" href="{{ path('app_client_new') }}">{{ 'Ajouter un client'|trans }}</a>{% endif %}
             </div>
         {% else %}
-            <p class="list-results-count">{{ clients|length }} client{{ clients|length > 1 ? 's' : '' }}</p>
+            <p class="list-results-count">{{ clients|length }} {{ (clients|length == 1 ? 'client' : 'clients')|trans }}</p>
             <div class="card-grid">
                 {% for client in clients %}
                     <article class="client-card">
-                        <div class="card-topline"><div class="avatar">{{ client.fullName|slice(0, 2)|upper }}</div><span class="badge">{{ client.projects|length }} chantier{{ client.projects|length > 1 ? 's' : '' }}</span></div>
-                        <h2 class="card-title">{{ client.fullName }}</h2><p class="card-text">{{ client.email|default('Email non renseigné') }}</p><p class="card-text">{{ client.phone|default('Téléphone non renseigné') }}</p>
+                        <div class="card-topline"><div class="avatar">{{ client.fullName|slice(0, 2)|upper }}</div><span class="badge">{{ client.projects|length }} {{ (client.projects|length == 1 ? 'chantier' : 'chantiers')|trans }}</span></div>
+                        <h2 class="card-title">{{ client.fullName }}</h2><p class="card-text">{{ client.email|default('Email non renseigné'|trans) }}</p><p class="card-text">{{ client.phone|default('Téléphone non renseigné'|trans) }}</p>
                     </article>
                 {% endfor %}
             </div>

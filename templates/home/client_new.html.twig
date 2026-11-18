@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
-{% block title %}Nouveau client - SpeedBat{% endblock %}
+{% block title %}{{ 'Nouveau client - SpeedBat'|trans }}{% endblock %}
 {% block body %}
 <div class="app-shell">{{ component('Sidebar') }}<main class="form-page"><div class="form-container">
-    <a class="back-link" href="{{ path('app_clients') }}">← Retour aux clients</a>
-    <div class="form-heading"><p class="eyebrow">Carnet d'adresses</p><h1>Ajouter un client</h1><p>Ces informations seront réutilisées dans tes devis.</p></div>
+    <a class="back-link" href="{{ path('app_clients') }}">{{ '← Retour aux clients'|trans }}</a>
+    <div class="form-heading"><p class="eyebrow">{{ "Carnet d'adresses"|trans }}</p><h1>{{ 'Ajouter un client'|trans }}</h1><p>{{ 'Ces informations seront réutilisées dans tes devis.'|trans }}</p></div>
     {{ form_errors(form, {'attr': {'class': 'form-errors'}}) }}
     {{ form_start(form, {'attr': {'class': 'form-card'}}) }}
         {{ component('form_field', { field: form.fullName }) }}{{ component('form_field', { field: form.address }) }}
         <div class="form-row">{{ component('form_field', { field: form.phone }) }}{{ component('form_field', { field: form.email }) }}</div>
-        <div class="form-actions"><a class="button-secondary" href="{{ path('app_clients') }}">Annuler</a><button class="button-primary" type="submit">Enregistrer le client</button></div>
+        <div class="form-actions"><a class="button-secondary" href="{{ path('app_clients') }}">{{ 'Annuler'|trans }}</a><button class="button-primary" type="submit">{{ 'Enregistrer le client'|trans }}</button></div>
     {{ form_end(form) }}
 </div></main></div>
 {% endblock %}

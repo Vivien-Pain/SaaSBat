@@ -15,9 +15,10 @@ class ProjectType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name')
+            ->add('name', null, ['label' => 'Nom du chantier'])
             ->add('client', EntityType::class, [
                 'class' => Client::class,
+                'label' => 'Client',
                 'choice_label' => 'fullName',
                 'query_builder' => static function ($repository) use ($options) {
                     return $repository->createQueryBuilder('c')

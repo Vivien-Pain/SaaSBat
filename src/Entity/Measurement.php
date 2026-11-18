@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\MeasurementRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: MeasurementRepository::class)]
 class Measurement
@@ -27,9 +28,13 @@ class Measurement
     private string $specificities = '';
 
     #[ORM\Column]
+    #[Assert\GreaterThan(value: 0, message: 'La largeur doit être supérieure à 0.')]
+    #[Assert\LessThanOrEqual(value: 9999.9, message: 'La largeur ne peut pas dépasser 9999,9 m.')]
     private ?float $width = null;
 
     #[ORM\Column]
+    #[Assert\GreaterThan(value: 0, message: 'La hauteur doit être supérieure à 0.')]
+    #[Assert\LessThanOrEqual(value: 9999.9, message: 'La hauteur ne peut pas dépasser 9999,9 m.')]
     private ?float $height = null;
 
     #[ORM\Column]
@@ -103,7 +108,7 @@ class Measurement
 
     public function setWidth(float $width): static
     {
-        $this->width = $width;
+        $this->width = round($width, 1);
 
         return $this;
     }
@@ -115,7 +120,7 @@ class Measurement
 
     public function setHeight(float $height): static
     {
-        $this->height = $height;
+        $this->height = round($height, 1);
 
         return $this;
     }
@@ -127,7 +132,7 @@ class Measurement
 
     public function setCalculatedArea(float $calculatedArea): static
     {
-        $this->calculatedArea = $calculatedArea;
+        $this->calculatedArea = round($calculatedArea, 1);
 
         return $this;
     }

@@ -1,19 +1,19 @@
 {% extends 'base.html.twig' %}
-{% block title %}Connexion - SpeedBat{% endblock %}
+{% block title %}{{ 'Connexion - SpeedBat'|trans }}{% endblock %}
 {% block body %}
 <div class="auth-layout">
-    <aside class="auth-aside">{{ component('Brand') }}<div class="auth-copy"><h2>Vos devis bâtiment,<br><span>en 3 minutes.</span></h2><p>Relevez vos cotes, associez vos kits, obtenez le chiffrage exact — fournitures, main-d'œuvre, TVA.</p><div class="auth-features"><div>✓ &nbsp; Zéro oubli de matériau</div><div>✓ &nbsp; Calculs automatiques</div><div>✓ &nbsp; Devis PDF professionnel</div></div></div><div class="auth-footer">© {{ "now"|date("Y") }} SpeedBat</div></aside>
+    <aside class="auth-aside">{{ component('Brand') }}<div class="auth-copy"><h2>{{ 'Vos devis bâtiment,'|trans }}<br><span>{{ 'en 3 minutes.'|trans }}</span></h2><p>{{ "Relevez vos cotes, associez vos kits, obtenez le chiffrage exact — fournitures, main-d'œuvre, TVA."|trans }}</p><div class="auth-features"><div>✓ &nbsp; {{ 'Zéro oubli de matériau'|trans }}</div><div>✓ &nbsp; {{ 'Calculs automatiques'|trans }}</div><div>✓ &nbsp; {{ 'Devis PDF professionnel'|trans }}</div></div></div><div class="auth-footer">© {{ "now"|date("Y") }} SpeedBat</div></aside>
     <main class="auth-main"><div class="auth-container">
         <form class="auth-form" method="post">
-            {% for message in app.flashes('warning') %}<div class="form-errors">{{ message }}</div>{% endfor %}
+            {% for message in app.flashes('warning') %}<div class="form-errors">{{ message|trans }}</div>{% endfor %}
             {% if error %}<div class="form-errors">{{ error.messageKey|trans(error.messageData, 'security') }}</div>{% endif %}
-            <h1>Connexion</h1><p class="auth-subtitle">Accédez à vos dossiers chantiers</p>
-            <div class="auth-form-row"><label for="username">Email</label><input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus></div>
-            <div class="auth-form-row"><label for="password">Mot de passe</label><input type="password" name="_password" id="password" autocomplete="current-password" required></div>
+            <h1>{{ 'Connexion'|trans }}</h1><p class="auth-subtitle">{{ 'Accédez à vos dossiers chantiers'|trans }}</p>
+            <div class="auth-form-row"><label for="username">{{ 'Email'|trans }}</label><input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus></div>
+            <div class="auth-form-row"><label for="password">{{ 'Mot de passe'|trans }}</label><input type="password" name="_password" id="password" autocomplete="current-password" required></div>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            {{ component('Button', { type: 'submit', label: 'Se connecter' }) }}
+            {{ component('Button', { type: 'submit', label: 'Se connecter'|trans }) }}
         </form>
-        <p class="auth-footer-link">Pas de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+        <p class="auth-footer-link">{{ 'Pas de compte ?'|trans }} <a href="{{ path('app_register') }}">{{ 'Créer un compte'|trans }}</a></p>
     </div></main>
 </div>
 {% endblock %}

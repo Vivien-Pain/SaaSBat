@@ -209,7 +209,16 @@ final class ProjectController extends AbstractController
                 $this->addFlash('error', 'Ajoutez une zone avant de saisir une cote.');
             } else {
                 $measurement->setZone($selectedZone);
-                $measurement->setCalculatedArea($measurement->getWidth() * $measurement->getHeight());
+                $calculatedArea = $measurement->getWidth() * $measurement->getHeight();
+                if ($calculatedArea > 9999.9) {
+                    $this->addFlash('error', 'La surface calculée ne peut pas dépasser 9999,9 m².');
+                    return $this->render('home/project_measurements.html.twig', [
+                        'project' => $project,
+                        'measurementForm' => $form,
+                        'selectedZone' => $selectedZone,
+                    ]);
+                }
+                $measurement->setCalculatedArea($calculatedArea);
                 $entityManager->persist($measurement);
                 $entityManager->flush();
                 $this->addFlash('success', 'La cote a bien été ajoutée.');

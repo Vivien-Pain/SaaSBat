@@ -11,6 +11,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\GreaterThan;
+use Symfony\Component\Validator\Constraints\LessThanOrEqual;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 class MeasurementType extends AbstractType
@@ -42,13 +43,21 @@ class MeasurementType extends AbstractType
             ])
             ->add('width', NumberType::class, [
                 'label' => 'Largeur (m)',
-                'scale' => 2,
-                'constraints' => [new GreaterThan(value: 0, message: 'La largeur doit être supérieure à 0.')],
+                'scale' => 1,
+                'attr' => ['step' => '0.1', 'min' => 0.1, 'max' => 9999.9],
+                'constraints' => [
+                    new GreaterThan(value: 0, message: 'La largeur doit être supérieure à 0.'),
+                    new LessThanOrEqual(value: 9999.9, message: 'La largeur ne peut pas dépasser 9999,9 m.'),
+                ],
             ])
             ->add('height', NumberType::class, [
                 'label' => 'Hauteur (m)',
-                'scale' => 2,
-                'constraints' => [new GreaterThan(value: 0, message: 'La hauteur doit être supérieure à 0.')],
+                'scale' => 1,
+                'attr' => ['step' => '0.1', 'min' => 0.1, 'max' => 9999.9],
+                'constraints' => [
+                    new GreaterThan(value: 0, message: 'La hauteur doit être supérieure à 0.'),
+                    new LessThanOrEqual(value: 9999.9, message: 'La hauteur ne peut pas dépasser 9999,9 m.'),
+                ],
             ])
         ;
     }

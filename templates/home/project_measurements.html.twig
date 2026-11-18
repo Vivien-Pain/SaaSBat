@@ -1,25 +1,25 @@
 {% extends 'base.html.twig' %}
-{% block title %}Zones & cotes - {{ project.name }}{% endblock %}
+{% block title %}{{ 'Zones & cotes'|trans }} - {{ project.name }}{% endblock %}
 {% block body %}
 <div class="app-shell">
     {{ component('Sidebar') }}
     <main class="form-page project-measurements-page">
         <div class="form-container project-measurements-container">
-            <a class="back-link" href="{{ path('app_project_show', {id: project.id}) }}">← Retour au chantier</a>
+            <a class="back-link" href="{{ path('app_project_show', {id: project.id}) }}">{{ '← Retour au chantier'|trans }}</a>
             <div class="form-heading">
                 <p class="eyebrow">{{ project.name }}</p>
-                <h1>Zones & cotes</h1>
+                <h1>{{ 'Zones & cotes'|trans }}</h1>
             </div>
             <div class="project-info-banner">
                 <span>ⓘ</span>
-                <span>Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur. La main-d’œuvre est ajustée selon l’état du support.</span>
+                <span>{{ 'Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.'|trans }} {{ 'La main-d’œuvre est ajustée selon l’état du support.'|trans }}</span>
             </div>
 
             <div class="measurements-layout">
                 <aside class="zone-panel">
                     <div class="zone-panel-header">
-                        <strong>ZONES</strong>
-                        <a class="zone-add-trigger" href="{{ path('app_project_show', {id: project.id}) }}#zone-form">＋ Ajouter</a>
+                        <strong>{{ 'ZONES'|trans }}</strong>
+                        <a class="zone-add-trigger" href="{{ path('app_project_show', {id: project.id}) }}#zone-form">{{ '＋ Ajouter'|trans }}</a>
                     </div>
                     {% for zone in zones %}
                         <a class="zone-item {{ selectedZone and zone.id == selectedZone.id ? 'is-selected' : '' }}" href="{{ path('app_project_measurements', {id: project.id, zone: zone.id}) }}">
@@ -27,34 +27,35 @@
                             <small>{{ zone.measurements|length }}</small>
                         </a>
                     {% else %}
-                        <p class="zone-empty">Aucune zone saisie.</p>
+                        <p class="zone-empty">{{ 'Aucune zone saisie.'|trans }}</p>
                     {% endfor %}
                 </aside>
 
                 <div class="measurement-content">
-                    {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
-                    {% for message in app.flashes('error') %}<p class="form-errors">{{ message }}</p>{% endfor %}
+                    {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
+                    {% for message in app.flashes('error') %}<p class="form-errors">{{ message|trans }}</p>{% endfor %}
 
                     {% if selectedZone %}
                         <section class="measurement-card">
                             <div class="measurement-card-header">
                                 <div>
                                     <h2>{{ selectedZone.name }}</h2>
-                                    <span class="zone-type-badge">{{ selectedZone.isExterior ? '⌂ Extérieur' : '⌂ Intérieur' }}</span>
+                                    <span class="zone-type-badge">{{ (selectedZone.isExterior ? '⌂ Extérieur' : '⌂ Intérieur')|trans }}</span>
                                 </div>
-                                <a class="button-primary measurement-add-button" href="#measurement-form-card">＋ Ajouter une cote</a>
+                                <a class="button-primary measurement-add-button" href="#measurement-form-card">{{ '＋ Ajouter une cote'|trans }}</a>
                             </div>
                             {% if selectedZone.measurements is empty %}
                                 <div class="measurement-empty">
-                                    <p>Aucune cote pour cette zone</p>
-                                    <p class="measurement-empty-hint">Utilisez le bouton « Ajouter une cote » pour commencer.</p>
+                                    <p>{{ 'Aucune cote pour cette zone'|trans }}</p>
+                                    <p class="measurement-empty-hint">{{ 'Utilisez le bouton « Ajouter une cote » pour commencer.'|trans }}</p>
                                 </div>
                             {% else %}
                                 <div class="measurement-list">
                                     {% for measurement in selectedZone.measurements %}
                                         <article class="measurement-row">
-                                            <div><strong>{{ measurement.name }}</strong><small>{{ measurement.wallType|replace({'_': ' '})|capitalize }} · {{ measurement.supportCondition|replace({'_': ' '})|capitalize }}</small></div>
-                                            <div class="measurement-row-actions"><strong>{{ measurement.calculatedArea|number_format(2, ',', ' ') }} m²</strong><form method="post" action="{{ path('app_project_measurement_delete', {id: project.id, measurementId: measurement.id}) }}" onsubmit="return confirm('Supprimer cette cote ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}"><button class="button-link-danger" type="submit">Supprimer</button></form></div>
+                                            <div><strong>{{ measurement.name }}</strong><small>{{ ({interior: 'Mur intérieur', exterior: 'Mur extérieur', ceiling: 'Plafond', floor: 'Sol'}[measurement.wallType]|default(measurement.wallType)|trans) }} · {{ ({new: 'Neuf / sain', good: 'Bon état', to_prepare: 'À préparer', damaged: 'Dégradé'}[measurement.supportCondition]|default(measurement.supportCondition)|trans) }}</small></div>
+                                            {% set areaHasDecimal = measurement.calculatedArea|round(1) != measurement.calculatedArea|round(0) %}
+                                            <div class="measurement-row-actions"><strong>{{ measurement.calculatedArea|number_format(areaHasDecimal ? 1 : 0, app.request.locale == 'en' ? '.' : ',', app.request.locale == 'es' ? '.' : (app.request.locale == 'fr' ? ' ' : ',')) }} m²</strong><form method="post" action="{{ path('app_project_measurement_delete', {id: project.id, measurementId: measurement.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette cote ?'|trans }}');"><input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}"><button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button></form></div>
                                         </article>
                                     {% endfor %}
                                 </div>
@@ -63,18 +64,18 @@
 
                         <section class="form-card measurement-form-card" id="measurement-form-card">
                             <div class="card-heading">
-                                <div><p class="eyebrow">Nouvelle prise de cote</p><h2>Ajouter une cote</h2></div>
+                                <div><p class="eyebrow">{{ 'Nouvelle prise de cote'|trans }}</p><h2>{{ 'Ajouter une cote'|trans }}</h2></div>
                             </div>
                             {{ form_start(measurementForm, {attr: {id: 'measurement-form'}}) }}
                                 {{ component('form_field', { field: measurementForm.name }) }}
                                 <div class="form-row">{{ component('form_field', { field: measurementForm.wallType }) }}{{ component('form_field', { field: measurementForm.supportCondition }) }}</div>
                                 <div class="form-row">{{ component('form_field', { field: measurementForm.width }) }}{{ component('form_field', { field: measurementForm.height }) }}</div>
                                 {{ component('form_field', { field: measurementForm.specificities }) }}
-                                <div class="zone-form-actions"><button class="button-primary zone-submit" type="submit">Enregistrer la cote</button></div>
+                                <div class="zone-form-actions"><button class="button-primary zone-submit" type="submit">{{ 'Enregistrer la cote'|trans }}</button></div>
                             {{ form_end(measurementForm) }}
                         </section>
                     {% else %}
-                        <section class="measurement-card measurement-empty"><p>Aucune zone saisie</p><a class="button-primary" href="{{ path('app_project_show', {id: project.id}) }}#zone-form">Ajouter une zone</a></section>
+                        <section class="measurement-card measurement-empty"><p>{{ 'Aucune zone saisie'|trans }}</p><a class="button-primary" href="{{ path('app_project_show', {id: project.id}) }}#zone-form">{{ 'Ajouter une zone'|trans }}</a></section>
                     {% endif %}
                 </div>
             </div>

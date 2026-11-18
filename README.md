@@ -48,6 +48,8 @@ SaaSBat a pour objectif de simplifier le cycle de préparation d'un devis :
 - Inscription d'un utilisateur avec rattachement à une entreprise.
 - Connexion et déconnexion par session.
 - Gestion du profil utilisateur et des informations de l'entreprise.
+- Interface disponible en français, anglais et espagnol, avec langue choisie
+  par utilisateur dans son profil.
 - SIRET, nom et adresse de l'entreprise.
 - Création et consultation des clients.
 - Coordonnées client : nom, adresse, téléphone et e-mail.
@@ -77,7 +79,7 @@ SaaSBat a pour objectif de simplifier le cycle de préparation d'un devis :
 | --- | :---: | --- |
 | Socle Symfony et Docker | ✅ | Symfony, FrankenPHP et environnement de développement configurés |
 | Authentification | ✅ | Inscription, connexion, déconnexion et rôles de base |
-| Entreprise / profil | ✅ | Entreprise rattachée à l'utilisateur, profil éditable |
+| Entreprise / profil | ✅ | Entreprise et langue d'interface rattachées au profil utilisateur |
 | Clients | ✅ | Création et liste des clients |
 | Chantiers | ✅ | Création, liste et détail d'un chantier |
 | Zones | ✅ | Ajout de zones intérieures ou extérieures |
@@ -213,7 +215,8 @@ Utilisez `.env.local` ou les variables d'environnement de l'hôte.
 
 1. Ouvrir `/register` et créer un compte avec les informations de l'entreprise.
 2. Se connecter via `/login`.
-3. Vérifier ou modifier son profil via `/profil`.
+3. Vérifier ou modifier son profil via `/profil`, notamment la langue de
+   l'interface (français, anglais ou espagnol).
 4. Créer un client depuis `/clients`.
 5. Créer un chantier depuis `/chantiers`.
 6. Ouvrir le chantier pour ajouter des zones et des photos.
@@ -315,6 +318,7 @@ docker compose exec php php bin/console doctrine:migrations:status
 │   ├── Repository/         Repositories Doctrine
 │   └── Security/           Composants de sécurité
 ├── templates/              Vues Twig
+├── translations/           Catalogues d'interface et de validation (fr/en/es)
 ├── frankenphp/             Caddyfile, configuration PHP et entrypoint
 ├── compose.yaml            Services Docker communs
 ├── compose.override.yaml   Configuration de développement
@@ -337,7 +341,8 @@ Kit     1 ── * KitMaterial * ── 1 Material
 Entités disponibles :
 
 - `Company` : SIRET, nom, adresse.
-- `User` : e-mail, mot de passe hashé, nom, rôles, entreprise.
+- `User` : e-mail, mot de passe hashé, nom, rôles, entreprise et langue de
+  l'interface (`fr`, `en` ou `es`).
 - `Client` : identité et coordonnées, entreprise.
 - `Project` : nom, statut, client, zones, photos.
 - `Zone` : nom, indicateur extérieur/intérieur, chantier.

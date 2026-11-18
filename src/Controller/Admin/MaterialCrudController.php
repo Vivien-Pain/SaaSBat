@@ -23,7 +23,9 @@ class MaterialCrudController extends AbstractCrudController
             TextField::new('unit', 'Unité (kg, sac, L, unité...)'),
             MoneyField::new('unitPrice', 'Prix par unité')
                 ->setCurrency('EUR')
-                ->setStoredAsCents(false),
+                ->setStoredAsCents(false)
+                ->setNumDecimals(1)
+                ->setFormTypeOption('attr', ['step' => '0.1', 'min' => 0, 'max' => 9999.9]),
         ];
     }
 }

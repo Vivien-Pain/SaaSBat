@@ -11,20 +11,26 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 final class LocaleListener
 {
+    public function __construct(
+        private readonly Security $security,
+        private readonly LocaleAwareInterface $translator,
+    ) {
+    }
+
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 5)]
-    public function onKernelRequest(RequestEvent $event, Security $security, LocaleAwareInterface $translator): void
+    public function onKernelRequest(RequestEvent $event): void
     {
         if (!$event->isMainRequest()) {
             return;
         }
 
-        $user = $security->getUser();
+        $user = $this->security->getUser();
         if (!$user instanceof User) {
             return;
         }
 
         $locale = in_array($user->getLocale(), ['fr', 'en', 'es'], true) ? $user->getLocale() : 'fr';
         $event->getRequest()->setLocale($locale);
-        $translator->setLocale($locale);
+        $this->translator->setLocale($locale);
     }
 }

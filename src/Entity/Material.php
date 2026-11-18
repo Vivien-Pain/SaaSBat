@@ -25,8 +25,9 @@ class Material
     #[Assert\NotBlank(message: 'L’unité du matériau est obligatoire.')]
     private ?string $unit = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 1)]
     #[Assert\PositiveOrZero(message: 'Le prix unitaire ne peut pas être négatif.')]
+    #[Assert\LessThanOrEqual(value: 9999.9, message: 'Le prix unitaire ne peut pas dépasser 9999,9 €.')]
     private ?string $unitPrice = null;
 
     /**
@@ -81,7 +82,7 @@ class Material
 
     public function setUnitPrice(string $unitPrice): static
     {
-        $this->unitPrice = $unitPrice;
+        $this->unitPrice = (string) round((float) $unitPrice, 1);
 
         return $this;
     }

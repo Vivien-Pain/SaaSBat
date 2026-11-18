@@ -4,40 +4,40 @@
 <div class="app-shell">
     {{ component('Sidebar') }}
     <main class="form-page project-detail-page"><div class="form-container project-detail-container">
-        <a class="back-link" href="{{ path('app_projects') }}">← Retour aux chantiers</a>
-        <div class="form-heading"><p class="eyebrow">Dossier chantier</p><h1>{{ project.name }}</h1><p>Client : {{ project.client.fullName }}</p></div>
+        <a class="back-link" href="{{ path('app_projects') }}">{{ '← Retour aux chantiers'|trans }}</a>
+        <div class="form-heading"><p class="eyebrow">{{ 'Dossier chantier'|trans }}</p><h1>{{ project.name }}</h1><p>{{ 'Client :'|trans }} {{ project.client.fullName }}</p></div>
         <section class="project-status-card">
             <div>
-                <p class="eyebrow">État du chantier</p>
-                <strong class="project-current-status project-current-status-{{ project.status }}">{{ project.status == 'completed' ? 'Terminé' : (project.status == 'sent' ? 'Envoyé' : (project.status == 'in_progress' ? 'En préparation' : 'Brouillon')) }}</strong>
+                <p class="eyebrow">{{ 'État du chantier'|trans }}</p>
+                <strong class="project-current-status project-current-status-{{ project.status }}">{{ (project.status == 'completed' ? 'Terminé' : (project.status == 'sent' ? 'Envoyé' : (project.status == 'in_progress' ? 'En préparation' : 'Brouillon')))|trans }}</strong>
             </div>
             <form class="project-status-form" method="post" action="{{ path('app_project_status_update', {id: project.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('update_project_status_' ~ project.id) }}">
-                <label for="project-status">Modifier l’état</label>
+                <label for="project-status">{{ 'Modifier l’état'|trans }}</label>
                 <select id="project-status" name="status">
-                    <option value="draft" {{ project.status == 'draft' ? 'selected' : '' }}>Brouillon</option>
-                    <option value="in_progress" {{ project.status == 'in_progress' ? 'selected' : '' }}>En préparation</option>
-                    <option value="sent" {{ project.status == 'sent' ? 'selected' : '' }}>Envoyé</option>
-                    <option value="completed" {{ project.status == 'completed' ? 'selected' : '' }}>Terminé</option>
+                    <option value="draft" {{ project.status == 'draft' ? 'selected' : '' }}>{{ 'Brouillon'|trans }}</option>
+                    <option value="in_progress" {{ project.status == 'in_progress' ? 'selected' : '' }}>{{ 'En préparation'|trans }}</option>
+                    <option value="sent" {{ project.status == 'sent' ? 'selected' : '' }}>{{ 'Envoyé'|trans }}</option>
+                    <option value="completed" {{ project.status == 'completed' ? 'selected' : '' }}>{{ 'Terminé'|trans }}</option>
                 </select>
-                <button class="button-primary" type="submit">Enregistrer</button>
+                <button class="button-primary" type="submit">{{ 'Enregistrer'|trans }}</button>
             </form>
         </section>
-        <a class="button-primary project-measurements-link" href="{{ path('app_project_measurements', {id: project.id}) }}">Saisir les cotes →</a>
-        <div class="project-info-banner"><span>ⓘ</span> Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.</div>
+        <a class="button-primary project-measurements-link" href="{{ path('app_project_measurements', {id: project.id}) }}">{{ 'Saisir les cotes →'|trans }}</a>
+        <div class="project-info-banner"><span>ⓘ</span> {{ 'Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.'|trans }}</div>
         <div class="project-detail-grid">
         <aside class="zone-panel">
-            <div class="zone-panel-header"><strong>ZONES</strong><button type="button" class="zone-add-trigger" onclick="document.getElementById('zone-form').scrollIntoView()">＋ Ajouter</button></div>
-            {% for zone in project.zones %}<div class="zone-item {{ loop.first ? 'is-selected' : '' }}"><span>{{ zone.name }}</span><small>{{ zone.measurements|length }} cote{{ zone.measurements|length > 1 ? 's' : '' }}</small></div>{% else %}<p class="zone-empty">Aucune zone ajoutée.</p>{% endfor %}
+            <div class="zone-panel-header"><strong>{{ 'ZONES'|trans }}</strong><button type="button" class="zone-add-trigger" onclick="document.getElementById('zone-form').scrollIntoView()">{{ '＋ Ajouter'|trans }}</button></div>
+            {% for zone in project.zones %}<div class="zone-item {{ loop.first ? 'is-selected' : '' }}"><span>{{ zone.name }}</span><small>{{ zone.measurements|length }} {{ (zone.measurements|length == 1 ? 'cote' : 'cotes')|trans }}</small></div>{% else %}<p class="zone-empty">{{ 'Aucune zone ajoutée.'|trans }}</p>{% endfor %}
         </aside>
         <div class="zone-content">
-        {% for message in app.flashes('success') %}<p class="flash-success">{{ message }}</p>{% endfor %}
-        {% for message in app.flashes('error') %}<p class="form-errors">{{ message }}</p>{% endfor %}
+        {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
+        {% for message in app.flashes('error') %}<p class="form-errors">{{ message|trans }}</p>{% endfor %}
         <section class="form-card" id="zone-form">
             <div class="card-heading">
                 <div>
-                    <p class="eyebrow">Organisation du chantier</p>
-                    <h2>Ajouter une zone</h2>
+                    <p class="eyebrow">{{ 'Organisation du chantier'|trans }}</p>
+                    <h2>{{ 'Ajouter une zone'|trans }}</h2>
                 </div>
                 <span class="card-heading-icon" aria-hidden="true">＋</span>
             </div>
@@ -48,31 +48,31 @@
                     {{ form_label(zoneForm.isExterior) }}
                 </div>
                 <div class="zone-form-actions">
-                    <button class="button-primary zone-submit" type="submit">Ajouter la zone</button>
+                    <button class="button-primary zone-submit" type="submit">{{ 'Ajouter la zone'|trans }}</button>
                 </div>
             {{ form_end(zoneForm) }}
             {% if project.zones is not empty %}
                 <div class="saved-zones">
-                    <h3>Zones enregistrées</h3>
-                    <ul>{% for zone in project.zones %}<li><span><strong>{{ zone.name }}</strong>{% if zone.isExterior %}<small>Extérieur</small>{% endif %}</span><form method="post" action="{{ path('app_project_zone_delete', {id: project.id, zoneId: zone.id}) }}" onsubmit="return confirm('Supprimer cette zone et ses cotes ?');"><input type="hidden" name="_token" value="{{ csrf_token('delete_zone_' ~ zone.id) }}"><button class="button-link-danger" type="submit">Supprimer</button></form></li>{% endfor %}</ul>
+                    <h3>{{ 'Zones enregistrées'|trans }}</h3>
+                    <ul>{% for zone in project.zones %}<li><span><strong>{{ zone.name }}</strong>{% if zone.isExterior %}<small>{{ 'Extérieur'|trans }}</small>{% endif %}</span><form method="post" action="{{ path('app_project_zone_delete', {id: project.id, zoneId: zone.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette zone et ses cotes ?'|trans }}');"><input type="hidden" name="_token" value="{{ csrf_token('delete_zone_' ~ zone.id) }}"><button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button></form></li>{% endfor %}</ul>
                 </div>
             {% endif %}
         </section>
         <section class="form-card photo-card">
             <div class="card-heading">
-                <div><p class="eyebrow">Souvenirs du chantier</p><h2>Photos du chantier</h2></div>
+                <div><p class="eyebrow">{{ 'Souvenirs du chantier'|trans }}</p><h2>{{ 'Photos du chantier'|trans }}</h2></div>
                 <span class="card-heading-icon" aria-hidden="true">⌁</span>
             </div>
             {{ form_start(photoForm, {attr: {class: 'photo-upload-form'}}) }}
                 <div class="photo-upload-field">
                     {{ form_label(photoForm.file) }}
                     {{ form_widget(photoForm.file) }}
-                    <small>JPG, PNG ou WebP · 8 Mo maximum</small>
+                    <small>{{ 'JPG, PNG ou WebP · 8 Mo maximum'|trans }}</small>
                 </div>
-                <button class="button-primary" type="submit">Ajouter la photo</button>
+                <button class="button-primary" type="submit">{{ 'Ajouter la photo'|trans }}</button>
             {{ form_end(photoForm) }}
             {% if project.photos is not empty %}
-                <div class="photo-gallery">{% for photo in project.photos %}<figure><img src="{{ photo.filePath }}" alt="Photo du chantier"><figcaption>Photo du chantier</figcaption></figure>{% endfor %}</div>
+                <div class="photo-gallery">{% for photo in project.photos %}<figure><img src="{{ photo.filePath }}" alt="{{ 'Photo du chantier'|trans }}"><figcaption>{{ 'Photo du chantier'|trans }}</figcaption></figure>{% endfor %}</div>
             {% endif %}
         </section>
         </div></div>
