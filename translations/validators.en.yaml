@@ -24,7 +24,11 @@
 "Le prix unitaire ne peut pas être négatif.": "The unit price cannot be negative."
 "Le nom du kit est obligatoire.": "The kit name is required."
 "Le temps de pose ne peut pas être négatif.": "Labor time cannot be negative."
+"Le temps de pose ne peut pas dépasser 9999,9.": "Labor time cannot exceed 9999.9."
+"Le prix unitaire ne peut pas dépasser 9999,9 €.": "The unit price cannot exceed €9,999.9."
 "Sélectionnez un kit.": "Select a kit."
 "Sélectionnez un matériau.": "Select a material."
 "La quantité par m² doit être supérieure à zéro.": "The quantity per m² must be greater than zero."
+"La quantité par m² ne peut pas dépasser 9999,9.": "The quantity per m² cannot exceed 9999.9."
 "La quantité par m² ne peut pas dépasser 3 chiffres.": "The quantity per m² cannot exceed 3 digits."
+Le taux horaire doit être positif ou nul.: The hourly rate must be zero or positive.

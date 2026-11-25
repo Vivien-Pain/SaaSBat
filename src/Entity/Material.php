@@ -37,6 +37,10 @@ class Material
     #[ORM\OneToMany(targetEntity: KitMaterial::class, mappedBy: 'material')]
     private Collection $kitMaterials;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $user = null;
+
     public function __construct()
     {
         $this->kitMaterials = new ArrayCollection();
@@ -114,6 +118,18 @@ class Material
                 $kitMaterial->setMaterial(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
 
         return $this;
     }

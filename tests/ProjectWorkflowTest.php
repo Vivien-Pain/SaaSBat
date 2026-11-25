@@ -8,6 +8,7 @@ use App\Entity\Material;
 use App\Entity\Client as ProjectClient;
 use App\Entity\Company;
 use App\Entity\Measurement;
+use App\Entity\Photo;
 use App\Entity\Project;
 use App\Entity\User;
 use App\Entity\Zone;
@@ -71,22 +72,29 @@ final class ProjectWorkflowTest extends WebTestCase
     {
         $client = $this->client;
         $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Entreprise Kits')
+            ->setSiret('12345678901234');
         $user = (new User())
             ->setEmail('kits@example.test')
             ->setPassword('unused-password')
-            ->setName('Kit Test');
+            ->setName('Kit Test')
+            ->setCompany($company);
         $kit = (new Kit())
             ->setName('Enduit de finition')
-            ->setLaborTime(0.25);
+            ->setLaborTime(0.25)
+            ->setUser($user);
         $material = (new Material())
             ->setName('Enduit')
             ->setUnit('kg')
-            ->setUnitPrice('2.50');
+            ->setUnitPrice('2.50')
+            ->setUser($user);
         $kitMaterial = (new KitMaterial())
             ->setMaterial($material)
             ->setQuantity(5.0);
         $kit->addKitMaterial($kitMaterial);
 
+        $entityManager->persist($company);
         $entityManager->persist($user);
         $entityManager->persist($kit);
         $entityManager->persist($material);
@@ -98,10 +106,133 @@ final class ProjectWorkflowTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', "Kits d'ouvrages");
-        self::assertSelectorTextContains('.client-card', 'Enduit de finition');
+        self::assertSelectorTextContains('.kit-card', 'Enduit de finition');
         self::assertSelectorTextContains('.kit-material-list', 'Enduit (kg)');
         self::assertSelectorTextContains('.kit-material-list', '5');
         self::assertSelectorExists('.sidebar-link[href="/kits"].is-active');
+    }
+
+    public function testEachArtisanCanCreatePrivateKitsMaterialsAndComposeKit(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Entreprise A')
+            ->setSiret('12345678901234');
+        $user = (new User())
+            ->setEmail('catalog-a@example.test')
+            ->setPassword('unused-password')
+            ->setName('Artisan A')
+            ->setCompany($company);
+        $otherUser = (new User())
+            ->setEmail('catalog-b@example.test')
+            ->setPassword('unused-password')
+            ->setName('Artisan B')
+            ->setCompany($company);
+        $otherMaterial = (new Material())
+            ->setName('Matériau privé B')
+            ->setUnit('kg')
+            ->setUnitPrice('3.0')
+            ->setUser($otherUser);
+        $otherKit = (new Kit())
+            ->setName('Kit privé B')
+            ->setLaborTime(0.5)
+            ->setUser($otherUser);
+        $otherKitMaterial = (new KitMaterial())
+            ->setMaterial($otherMaterial)
+            ->setQuantity(1.0);
+        $otherKit->addKitMaterial($otherKitMaterial);
+        foreach ([
+            $company,
+            $user,
+            $otherUser,
+            $otherMaterial,
+            $otherKit,
+            $otherKitMaterial,
+        ] as $entity) {
+            $entityManager->persist($entity);
+        }
+        $entityManager->flush();
+        $client->loginUser($user);
+
+        $client->request('GET', '/kits');
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $client->getCrawler()->filter('.kit-card'));
+        self::assertSelectorTextNotContains('.artisan-materials', 'Matériau privé B');
+
+        $client->request('GET', '/kits?q=priv%C3%A9');
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $client->getCrawler()->filter('.kit-card'));
+
+        $client->request('GET', '/kits/materiaux/nouveau');
+        $client->submitForm('Créer le matériau', [
+            'form[name]' => 'Matériau A',
+            'form[unit]' => 'weight',
+            'form[unitPrice]' => '5.5',
+        ]);
+        $client->followRedirect();
+        self::assertResponseIsSuccessful();
+
+        $ownMaterial = $entityManager->getRepository(Material::class)->findOneBy(['name' => 'Matériau A']);
+        self::assertInstanceOf(Material::class, $ownMaterial);
+        self::assertSame($user->getId(), $ownMaterial->getUser()?->getId());
+
+        $client->request('GET', '/kits/nouveau');
+        $client->submitForm('Créer le kit', [
+            'form[name]' => 'Kit A',
+            'form[laborTime]' => '0.5',
+        ]);
+        $client->followRedirect();
+        self::assertResponseIsSuccessful();
+
+        $ownKit = $entityManager->getRepository(Kit::class)->findOneBy(['name' => 'Kit A']);
+        self::assertInstanceOf(Kit::class, $ownKit);
+        self::assertSame($user->getId(), $ownKit->getUser()?->getId());
+
+        $client->request('GET', sprintf('/kits/%d/composition/nouveau', $ownKit->getId()));
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(sprintf('option[value="%d"]', $ownMaterial->getId()));
+        self::assertSelectorNotExists(sprintf('option[value="%d"]', $otherMaterial->getId()));
+        $compositionToken = $client->getCrawler()->filter('input[name="form[_token]"]')->attr('value');
+        $client->request('POST', sprintf('/kits/%d/composition/nouveau', $ownKit->getId()), [
+            'form' => [
+                'material' => (string) $otherMaterial->getId(),
+                'quantity' => '2.5',
+                '_token' => $compositionToken,
+            ],
+        ]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorExists('#form_material[aria-invalid="true"]');
+        self::assertNull($entityManager->getRepository(KitMaterial::class)->findOneBy([
+            'kit' => $ownKit,
+            'material' => $otherMaterial,
+        ]));
+
+        $client->request('GET', sprintf('/kits/%d/composition/nouveau', $ownKit->getId()));
+        $client->submitForm('Ajouter au kit', [
+            'form[material]' => (string) $ownMaterial->getId(),
+            'form[quantity]' => '2.5',
+        ]);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.kit-card', 'Matériau A');
+        $kitMaterial = $entityManager->getRepository(KitMaterial::class)->findOneBy([
+            'kit' => $ownKit,
+            'material' => $ownMaterial,
+        ]);
+        self::assertInstanceOf(KitMaterial::class, $kitMaterial);
+        self::assertSame(2.5, $kitMaterial->getQuantity());
+
+        $client->request('GET', sprintf('/kits/%d/composition/nouveau', $otherKit->getId()));
+        self::assertResponseStatusCodeSame(404);
+
+        $client->loginUser($otherUser);
+        $client->request('GET', '/kits');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.kit-card', 'Kit privé B');
+        self::assertSelectorTextContains('.kit-material-list', 'Matériau privé B');
+        self::assertSelectorTextNotContains('.kit-card', 'Kit A');
     }
 
     public function testListsCanBeSearchedAndProjectsFilteredByEachStatus(): void
@@ -145,11 +276,13 @@ final class ProjectWorkflowTest extends WebTestCase
 
         $kit = (new Kit())
             ->setName('Isolation intérieure')
-            ->setLaborTime(0.5);
+            ->setLaborTime(0.5)
+            ->setUser($user);
         $material = (new Material())
             ->setName('Laine de verre')
             ->setUnit('m²')
-            ->setUnitPrice('8.00');
+            ->setUnitPrice('8.00')
+            ->setUser($user);
         $kitMaterial = (new KitMaterial())
             ->setMaterial($material)
             ->setQuantity(1.0);
@@ -168,7 +301,7 @@ final class ProjectWorkflowTest extends WebTestCase
 
         $client->request('GET', '/kits?q=verre');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('.client-card', 'Isolation intérieure');
+        self::assertSelectorTextContains('.kit-card', 'Isolation intérieure');
         self::assertSelectorTextContains('.kit-material-list', 'Laine de verre');
 
         $client->request('GET', '/chantiers?status=sent&q=alice');
@@ -305,6 +438,62 @@ final class ProjectWorkflowTest extends WebTestCase
         self::assertSame('imperial', $savedUser->getUnitSystem());
     }
 
+    public function testCompanyHourlyRateCanBeSavedFromProfile(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Entreprise Test')
+            ->setSiret('12345678901234')
+            ->setAddress('10 rue des Artisans');
+        $user = (new User())
+            ->setEmail('hourly-rate@example.test')
+            ->setPassword('unused-password')
+            ->setName('Taux Test')
+            ->setCompany($company);
+
+        $entityManager->persist($company);
+        $entityManager->persist($user);
+        $entityManager->flush();
+        $companyId = $company->getId();
+        $client->loginUser($user);
+
+        $client->request('GET', '/profil');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('input[name="profile_form[companyHourlyRate]"]');
+        $client->submitForm('Enregistrer', [
+            'profile_form[name]' => 'Taux Test',
+            'profile_form[email]' => 'hourly-rate@example.test',
+            'profile_form[companyName]' => 'Entreprise Test',
+            'profile_form[companySiret]' => '12345678901234',
+            'profile_form[companyAddress]' => '10 rue des Artisans',
+            'profile_form[companyHourlyRate]' => '42.75',
+        ]);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        $entityManager->clear();
+        $savedCompany = $entityManager->getRepository(Company::class)->find($companyId);
+        self::assertInstanceOf(Company::class, $savedCompany);
+        self::assertEqualsWithDelta(42.75, $savedCompany->getHourlyRate(), 0.001);
+
+        $client->request('GET', '/profil');
+        $client->submitForm('Enregistrer', [
+            'profile_form[name]' => 'Taux Test',
+            'profile_form[email]' => 'hourly-rate@example.test',
+            'profile_form[companyName]' => 'Entreprise Test',
+            'profile_form[companySiret]' => '12345678901234',
+            'profile_form[companyAddress]' => '10 rue des Artisans',
+            'profile_form[companyHourlyRate]' => '-1',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+
+        $entityManager->clear();
+        $savedCompany = $entityManager->getRepository(Company::class)->find($companyId);
+        self::assertInstanceOf(Company::class, $savedCompany);
+        self::assertEqualsWithDelta(42.75, $savedCompany->getHourlyRate(), 0.001);
+    }
+
     public function testImperialMeasurementInputIsStoredInMetricAndDisplayedInImperial(): void
     {
         $client = $this->client;
@@ -359,6 +548,82 @@ final class ProjectWorkflowTest extends WebTestCase
         self::assertEqualsWithDelta(3.048, $measurement->getWidth(), 0.0001);
         self::assertEqualsWithDelta(3.048, $measurement->getHeight(), 0.0001);
         self::assertEqualsWithDelta(9.2903, $measurement->getCalculatedArea(), 0.0001);
+    }
+
+    public function testMeasurementPhotoChoicesAreLimitedToTheProject(): void
+    {
+        $client = $this->client;
+        $entityManager = $client->getContainer()->get(EntityManagerInterface::class);
+        $company = (new Company())
+            ->setName('Entreprise Photos')
+            ->setSiret('12345678901234');
+        $user = (new User())
+            ->setEmail('photos@example.test')
+            ->setPassword('unused-password')
+            ->setName('Photos Test')
+            ->setCompany($company);
+        $projectClient = (new ProjectClient())
+            ->setFullName('Client Photos')
+            ->setCompany($company);
+        $project = (new Project())
+            ->setName('Chantier Photos')
+            ->setClient($projectClient);
+        $otherProject = (new Project())
+            ->setName('Autre chantier')
+            ->setClient($projectClient);
+        $zone = (new Zone())->setName('Séjour');
+        $project->addZone($zone);
+        $projectPhoto = (new Photo())->setFilePath('/uploads/photos/project.png');
+        $otherPhoto = (new Photo())->setFilePath('/uploads/photos/other.png');
+        $project->addPhoto($projectPhoto);
+        $otherProject->addPhoto($otherPhoto);
+
+        foreach ([$company, $user, $projectClient, $project, $otherProject, $zone, $projectPhoto, $otherPhoto] as $entity) {
+            $entityManager->persist($entity);
+        }
+        $entityManager->flush();
+        $client->loginUser($user);
+
+        $client->request('GET', sprintf('/chantiers/%d/cotes', $project->getId()));
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(sprintf('select[name="measurement[photo]"] option[value="%d"]', $projectPhoto->getId()));
+        self::assertSelectorNotExists(sprintf('select[name="measurement[photo]"] option[value="%d"]', $otherPhoto->getId()));
+
+        $formData = [
+            'measurement[name]' => 'Cote test',
+            'measurement[wallType]' => 'interior',
+            'measurement[supportCondition]' => 'good',
+            'measurement[width]' => '4',
+            'measurement[height]' => '3',
+            'measurement[specificities]' => '',
+        ];
+        $token = $client->getCrawler()->filter('input[name="measurement[_token]"]')->attr('value');
+        $client->request('POST', sprintf('/chantiers/%d/cotes/nouvelle', $project->getId()), [
+            'measurement' => [
+                'name' => 'Cote test',
+                'wallType' => 'interior',
+                'supportCondition' => 'good',
+                'width' => '4',
+                'height' => '3',
+                'specificities' => '',
+                'photo' => (string) $otherPhoto->getId(),
+                '_token' => $token,
+            ],
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#measurement_photo[aria-invalid="true"]');
+        self::assertNull($entityManager->getRepository(Measurement::class)->findOneBy(['name' => 'Cote test']));
+
+        $client->request('GET', sprintf('/chantiers/%d/cotes', $project->getId()));
+        $client->submitForm('Enregistrer la cote', $formData + [
+            'measurement[photo]' => (string) $projectPhoto->getId(),
+        ]);
+        $client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        $measurement = $entityManager->getRepository(Measurement::class)->findOneBy(['name' => 'Cote test']);
+        self::assertInstanceOf(Measurement::class, $measurement);
+        self::assertSame($projectPhoto->getId(), $measurement->getPhoto()?->getId());
     }
 
     public function testArtisanCanManageAProjectFromRegistrationToMeasurements(): void

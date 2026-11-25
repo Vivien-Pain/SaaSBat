@@ -53,7 +53,7 @@
                                 <div class="measurement-list">
                                     {% for measurement in selectedZone.measurements %}
                                         <article class="measurement-row">
-                                            <div><strong>{{ measurement.name }}</strong><small>{{ ({interior: 'Mur intérieur', exterior: 'Mur extérieur', ceiling: 'Plafond', floor: 'Sol'}[measurement.wallType]|default(measurement.wallType)|trans) }} · {{ ({new: 'Neuf / sain', good: 'Bon état', to_prepare: 'À préparer', damaged: 'Dégradé'}[measurement.supportCondition]|default(measurement.supportCondition)|trans) }}</small></div>
+                                            <div><strong>{{ measurement.name }}</strong><small>{{ ({interior: 'Mur intérieur', exterior: 'Mur extérieur', ceiling: 'Plafond', floor: 'Sol'}[measurement.wallType]|default(measurement.wallType)|trans) }} · {{ ({new: 'Neuf / sain', good: 'Bon état', to_prepare: 'À préparer', damaged: 'Dégradé'}[measurement.supportCondition]|default(measurement.supportCondition)|trans) }}</small>{% if measurement.photo %}<small>{{ 'Photo associée'|trans }}: <a href="{{ measurement.photo.filePath }}">{{ measurement.photo.filePath|split('/')|last }}</a></small>{% endif %}</div>
                                             {% set unitSystem = app.user.unitSystem|default('metric') %}
                                             {% set area = convert_units(measurement.calculatedArea, 'area', 'metric', unitSystem) %}
                                             <div class="measurement-row-actions"><strong>{{ area|localized_number(app.request.locale, 2) }} {{ unit_symbol('area', unitSystem) }}</strong><form method="post" action="{{ path('app_project_measurement_delete', {id: project.id, measurementId: measurement.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette cote ?'|trans }}');"><input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}"><button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button></form></div>
@@ -72,6 +72,7 @@
                                 <div class="form-row">{{ component('form_field', { field: measurementForm.wallType }) }}{{ component('form_field', { field: measurementForm.supportCondition }) }}</div>
                                 <div class="form-row">{{ component('form_field', { field: measurementForm.width }) }}{{ component('form_field', { field: measurementForm.height }) }}</div>
                                 {{ component('form_field', { field: measurementForm.specificities }) }}
+                                {{ component('form_field', { field: measurementForm.photo }) }}
                                 <div class="zone-form-actions"><button class="button-primary zone-submit" type="submit">{{ 'Enregistrer la cote'|trans }}</button></div>
                             {{ form_end(measurementForm) }}
                         </section>

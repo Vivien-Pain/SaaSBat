@@ -1,4 +1,4 @@
-MVP — suivi au 12/11/2026
+MVP — suivi au 25/11/2026
 
 Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
@@ -9,9 +9,9 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 - [x] Préférences utilisateur : langue d'interface (fr/en/es) et système d'unités (métrique/impérial) indépendants.
 - [x] Unités normalisées : unités techniques au catalogue, libellés traduits, conversions d'affichage; les cotes restent stockées en métrique.
 - [x] Dossier chantier : clients, chantiers, zones et photos sont gérés. Les cotes sont rattachées aux zones.
-- [~] Saisie détaillée des cotes : formulaire par zone, dimensions, type de surface, état du support et calcul de surface disponibles. Le rattachement d'une cote à une photo reste à intégrer à l'écran.
-- [~] Système d'ouvrages (Kits) : entités Kit, Material et KitMaterial générées, avec gestion administrative. Temps de pose et quantités stockés par m², convertis à l'affichage selon le système préféré; le calcul des prix reste à faire.
-- [ ] Génération des calculs : définir le taux horaire de l'entreprise, puis calculer les quantités de matériaux, la main-d'œuvre et les totaux à partir des cotes et des kits.
+- [x] Saisie détaillée des cotes : formulaire par zone, dimensions, type de surface, état du support, calcul de surface et rattachement optionnel à une photo du chantier.
+- [~] Système d'ouvrages (Kits) : chaque artisan possède son propre catalogue de kits et de matériaux, même lorsque plusieurs comptes sont rattachés à la même entreprise. Temps de pose et quantités stockés par m², convertis à l'affichage selon le système préféré; le calcul des prix reste à faire.
+- [~] Génération des calculs : le taux horaire de l'entreprise est configurable dans le profil; les quantités de matériaux, la main-d'œuvre et les totaux restent à calculer à partir des cotes et des kits.
 - [ ] Devis PDF détaillé : créer Quote et QuoteLine, vérifier la présence du profil entreprise, puis générer le PDF avec les informations légales, le client, le détail et le total.
 
 ## Recherche et filtres
@@ -29,6 +29,6 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 ## Prochaine étape recommandée
 
 1. Tester le catalogue sur un exemple réel de kit et matériaux.
-2. Définir le taux horaire de l'entreprise, puis implémenter et tester les calculs à partir des surfaces.
+2. Implémenter et tester les calculs à partir des surfaces, des kits et du taux horaire configuré.
 3. Créer les devis et leurs lignes, puis générer le PDF avec les informations légales.
 

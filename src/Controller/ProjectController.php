@@ -204,6 +204,7 @@ final class ProjectController extends AbstractController
         $form = $this->createForm(MeasurementType::class, $measurement, [
             'action' => $this->generateUrl('app_project_measurement_add', ['id' => $project->getId()]),
             'unit_system' => $unitSystem,
+            'photos' => $project->getPhotos()->toArray(),
         ]);
         $form->handleRequest($request);
 
@@ -211,6 +212,10 @@ final class ProjectController extends AbstractController
             if (null === $selectedZone) {
                 $this->addFlash('error', 'Ajoutez une zone avant de saisir une cote.');
             } else {
+                if (null !== $measurement->getPhoto() && $measurement->getPhoto()->getProject() !== $project) {
+                    throw $this->createAccessDeniedException();
+                }
+
                 $measurement->setZone($selectedZone);
                 $calculatedArea = $measurement->getWidth() * $measurement->getHeight();
                 if ($calculatedArea > 9999.9) {

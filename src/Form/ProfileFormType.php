@@ -6,12 +6,14 @@ use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\PositiveOrZero;
 use Symfony\Component\Validator\Constraints\Regex;
 
 class ProfileFormType extends AbstractType
@@ -72,6 +74,16 @@ class ProfileFormType extends AbstractType
                 'attr' => ['rows' => 3],
                 'constraints' => [
                     new NotBlank(message: 'Veuillez entrer l’adresse de votre entreprise.'),
+                ],
+            ])
+            ->add('companyHourlyRate', NumberType::class, [
+                'label' => 'Taux horaire de main-d’œuvre (€/h)',
+                'property_path' => 'company.hourlyRate',
+                'required' => false,
+                'scale' => 2,
+                'attr' => ['min' => 0, 'step' => '0.01'],
+                'constraints' => [
+                    new PositiveOrZero(message: 'Le taux horaire doit être positif ou nul.'),
                 ],
             ])
         ;

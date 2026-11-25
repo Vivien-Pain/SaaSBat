@@ -34,6 +34,10 @@ class Kit
     #[ORM\OneToMany(targetEntity: KitMaterial::class, mappedBy: 'kit', orphanRemoval: true)]
     private Collection $kitMaterials;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $user = null;
+
     public function __construct()
     {
         $this->kitMaterials = new ArrayCollection();
@@ -94,11 +98,22 @@ class Kit
     public function removeKitMaterial(KitMaterial $kitMaterial): static
     {
         if ($this->kitMaterials->removeElement($kitMaterial)) {
-            // set the owning side to null (unless already changed)
             if ($kitMaterial->getKit() === $this) {
                 $kitMaterial->setKit(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
 
         return $this;
     }

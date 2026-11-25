@@ -7,7 +7,12 @@
     <main class="client-main"><div class="client-main-centered">
         <header class="page-header">
             <div><p class="eyebrow">{{ 'Catalogue'|trans }}</p><h1 class="page-title">{{ "Kits d'ouvrages"|trans }}</h1></div>
+            <div class="page-header-actions">
+                <a class="button-secondary" href="{{ path('app_kit_material_new') }}">{{ 'Créer un matériau'|trans }}</a>
+                <a class="button-primary" href="{{ path('app_kit_new') }}">{{ 'Créer un kit'|trans }}</a>
+            </div>
         </header>
+        {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
         <form class="list-filters" method="get" action="{{ path('app_kits') }}">
             <label class="list-filter-search" for="kit-search">
                 <span>{{ 'Rechercher un kit ou un matériau'|trans }}</span>
@@ -16,6 +21,21 @@
             <button class="button-primary" type="submit">{{ 'Rechercher'|trans }}</button>
             {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">{{ 'Effacer'|trans }}</a>{% endif %}
         </form>
+        <section class="artisan-materials">
+            <h2>{{ 'Mes matériaux'|trans }}</h2>
+            {% if materials is empty %}
+                <p class="card-text">{{ 'Aucun matériau pour le moment.'|trans }}</p>
+            {% else %}
+                <div class="card-grid">
+                    {% for material in materials %}
+                        <article class="client-card">
+                            <h3 class="card-title">{{ material.name }}</h3>
+                            <p class="card-text">{{ material.unitPrice|localized_currency(app.request.locale) }} / {{ unit_symbol(material.unit, app.user.unitSystem|default('metric')) }}</p>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
         {% if kits is empty %}
             <div class="empty-state">
                 <p class="empty-icon">◇</p>
@@ -30,9 +50,10 @@
                     <article class="client-card kit-card">
                         <div class="card-topline">
                             <span class="avatar">◇</span>
-                            <span class="badge">{{ kit.kitMaterials|length }} {{ (kit.kitMaterials|length == 1 ? 'matériau' : 'matériaux')|trans }}</span>
+                            <span class="badge">{{ kitMaterials[kit.id]|length }} {{ (kitMaterials[kit.id]|length == 1 ? 'matériau' : 'matériaux')|trans }}</span>
                         </div>
                         <h2 class="card-title">{{ kit.name }}</h2>
+                        <p class="card-text">{{ 'Mon kit'|trans }}</p>
                         <p class="kit-labor-time">
                             <span>{{ 'Temps de pose'|trans }}</span>
                             {% set unitSystem = app.user.unitSystem|default('metric') %}
@@ -42,11 +63,11 @@
                         </p>
                         <div class="kit-composition">
                             <h3>{{ (unitSystem == 'imperial' ? 'Composition par sq ft' : 'Composition par m²')|trans }}</h3>
-                            {% if kit.kitMaterials is empty %}
+                            {% if kitMaterials[kit.id] is empty %}
                                 <p class="card-text">{{ "Aucun matériau n'est associé à ce kit pour le moment."|trans }}</p>
                             {% else %}
                                 <ul class="kit-material-list">
-                                    {% for kitMaterial in kit.kitMaterials %}
+                                    {% for kitMaterial in kitMaterials[kit.id] %}
                                         <li>
                                             <div class="kit-material-name">
                                                 <strong>{{ kitMaterial.material.name }}{% if kitMaterial.material.unit %} ({{ unit_symbol(kitMaterial.material.unit, unitSystem) }}){% endif %}</strong>
@@ -62,6 +83,7 @@
                                 </ul>
                             {% endif %}
                         </div>
+                        <a class="button-secondary" href="{{ path('app_kit_composition_new', {id: kit.id}) }}">{{ 'Ajouter un matériau au kit'|trans }}</a>
                     </article>
                 {% endfor %}
             </div>

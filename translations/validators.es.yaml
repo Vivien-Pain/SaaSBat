@@ -24,7 +24,11 @@
 "Le prix unitaire ne peut pas être négatif.": "El precio unitario no puede ser negativo."
 "Le nom du kit est obligatoire.": "El nombre del kit es obligatorio."
 "Le temps de pose ne peut pas être négatif.": "El tiempo de instalación no puede ser negativo."
+"Le temps de pose ne peut pas dépasser 9999,9.": "El tiempo de instalación no puede superar 9999,9."
+"Le prix unitaire ne peut pas dépasser 9999,9 €.": "El precio unitario no puede superar 9999,9 €."
 "Sélectionnez un kit.": "Selecciona un kit."
 "Sélectionnez un matériau.": "Selecciona un material."
 "La quantité par m² doit être supérieure à zéro.": "La cantidad por m² debe ser mayor que cero."
+"La quantité par m² ne peut pas dépasser 9999,9.": "La cantidad por m² no puede superar 9999,9."
 "La quantité par m² ne peut pas dépasser 3 chiffres.": "La cantidad por m² no puede superar los 3 dígitos."
+Le taux horaire doit être positif ou nul.: La tarifa por hora debe ser cero o positiva.

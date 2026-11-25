@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ formTitle|trans }} - SpeedBat{% endblock %}
+{% block body %}
+<div class="app-shell">
+    {{ component('Sidebar') }}
+    <main class="form-page">
+        <div class="form-container">
+            <a class="back-link" href="{{ path('app_kits') }}">{{ '← Retour au catalogue'|trans }}</a>
+            <div class="form-heading">
+                <p class="eyebrow">{{ 'Catalogue'|trans }}</p>
+                <h1>{{ formTitle|trans }}</h1>
+                <p>{{ formIntro|trans }}</p>
+            </div>
+            {{ form_errors(form, {'attr': {'class': 'form-errors'}}) }}
+            {{ form_start(form, {'attr': {'class': 'form-card'}}) }}
+                {% for field in form %}
+                    {% if field.vars.name != '_token' %}
+                        {{ component('form_field', { field: field }) }}
+                    {% endif %}
+                {% endfor %}
+                {{ form_rest(form) }}
+                <div class="zone-form-actions">
+                    {% if relatedPath is defined %}
+                        <a class="button-secondary" href="{{ relatedPath }}">{{ relatedLabel|trans }}</a>
+                    {% endif %}
+                    <button class="button-primary" type="submit">{{ submitLabel|trans }}</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </main>
+</div>
+{% endblock %}

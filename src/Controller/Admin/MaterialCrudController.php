@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Material;
 use App\Service\UnitCatalog;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
@@ -28,6 +29,8 @@ class MaterialCrudController extends AbstractCrudController
         return [
             IdField::new('id')->hideOnForm(),
             TextField::new('name', 'Nom du matériau'),
+            AssociationField::new('user', 'Artisan')
+                ->setFormTypeOption('required', true),
             ChoiceField::new('unit', 'Unité')
                 ->setChoices($this->unitCatalog->choices(
                     $this->getContext()->getI18n()->getLocale(),

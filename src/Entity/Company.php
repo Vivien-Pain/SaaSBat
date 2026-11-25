@@ -37,6 +37,9 @@ class Company
     #[ORM\OneToMany(targetEntity: Client::class, mappedBy: 'company', orphanRemoval: true)]
     private Collection $clients;
 
+    #[ORM\Column(nullable: true)]
+    private ?float $hourlyRate = null;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
@@ -140,4 +143,17 @@ class Company
 
         return $this;
     }
+
+    public function getHourlyRate(): ?float
+    {
+        return $this->hourlyRate;
+    }
+
+    public function setHourlyRate(?float $hourlyRate): static
+    {
+        $this->hourlyRate = $hourlyRate;
+
+        return $this;
+    }
+
 }

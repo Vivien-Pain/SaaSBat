@@ -3,7 +3,9 @@
 namespace App\Form;
 
 use App\Entity\Measurement;
+use App\Entity\Photo;
 use App\Service\UnitCatalog;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -48,6 +50,14 @@ class MeasurementType extends AbstractType
                 'empty_data' => '',
                 'attr' => ['rows' => 3, 'placeholder' => 'Angles, ouvertures, contraintes particulières...'],
             ])
+            ->add('photo', EntityType::class, [
+                'class' => Photo::class,
+                'choices' => $options['photos'],
+                'choice_label' => static fn (Photo $photo): string => basename((string) $photo->getFilePath()),
+                'label' => 'Photo associée',
+                'placeholder' => 'Aucune photo',
+                'required' => false,
+            ])
             ->add('width', NumberType::class, [
                 'label' => sprintf('Largeur (%s)', $lengthUnit),
                 'scale' => 'imperial' === $unitSystem ? 2 : 1,
@@ -85,7 +95,9 @@ class MeasurementType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Measurement::class,
             'unit_system' => 'metric',
+            'photos' => [],
         ]);
         $resolver->setAllowedValues('unit_system', ['metric', 'imperial']);
+        $resolver->setAllowedTypes('photos', 'array');
     }
 }
