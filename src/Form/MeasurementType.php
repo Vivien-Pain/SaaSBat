@@ -4,9 +4,7 @@ namespace App\Form;
 
 use App\Entity\Measurement;
 use App\Entity\Photo;
-use App\Service\UnitCatalog;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
-use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
@@ -14,90 +12,105 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\GreaterThan;
-use Symfony\Component\Validator\Constraints\LessThanOrEqual;
-use Symfony\Component\Validator\Constraints\NotBlank;
 
 class MeasurementType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $unitSystem = $options['unit_system'];
-        $lengthUnit = 'imperial' === $unitSystem ? 'ft' : 'm';
-        $maximumLength = UnitCatalog::convert(9999.9, 'length', 'metric', $unitSystem);
-        $minimumLength = UnitCatalog::convert(0.1, 'length', 'metric', $unitSystem);
+        $lengthUnitLabel = $unitSystem === 'imperial' ? 'ft' : 'm';
+
+        $workChoices = $options['is_exterior']
+            ? [
+                'Terrasse (bois / dalle / béton)' => 'terrasse',
+                'Allée / Cour / Pavage' => 'allee_pavage',
+                'Façade / Pignon' => 'facade',
+                'Clôture / Muret' => 'cloture',
+                'Toiture / Couverture' => 'toiture',
+                'Garde-corps / Bordure' => 'garde_corps',
+            ]
+            : [
+                'Mur / Cloison' => 'mur_cloison',
+                'Sol (parquet / carrelage)' => 'sol_interieur',
+                'Plafond / Faux-plafond' => 'plafond',
+                'Plinthes / Moulures' => 'plinthes',
+                'Escalier / Trémie' => 'escalier',
+            ];
 
         $builder
             ->add('name', TextType::class, [
                 'label' => 'Nom de la cote',
-                'constraints' => [new NotBlank(message: 'Donnez un nom à cette cote.')],
+                'attr' => ['placeholder' => 'Ex: Terrasse Sud, Mur Salon...'],
             ])
-            ->add('wallType', ChoiceType::class, [
-                'label' => 'Type de mur',
-                'choices' => ['Mur intérieur' => 'interior', 'Mur extérieur' => 'exterior', 'Plafond' => 'ceiling', 'Sol' => 'floor'],
-                'placeholder' => 'Sélectionner',
-                'constraints' => [new NotBlank(message: 'Sélectionnez un type de mur.')],
+           ->add('wallType', ChoiceType::class, [
+                'label' => 'Type d\'ouvrage',
+                'required' => true,
+                'placeholder' => 'Choisir un type d\'ouvrage...',
+                'choices' => $workChoices,
             ])
             ->add('supportCondition', ChoiceType::class, [
                 'label' => 'État du support',
-                'choices' => ['Neuf / sain' => 'new', 'Bon état' => 'good', 'À préparer' => 'to_prepare', 'Dégradé' => 'damaged'],
-                'placeholder' => 'Sélectionner',
-                'constraints' => [new NotBlank(message: 'Sélectionnez l’état du support.')],
+                'required' => true,
+                'data' => 'bon',
+                'choices' => [
+                    'Neuf / Brut' => 'neuf',
+                    'Bon état' => 'bon',
+                    'À préparer' => 'a_preparer',
+                    'Dégradé / À déposer' => 'degrade',
+                ],
+            ])
+            ->add('surfaceCategory', ChoiceType::class, [
+                'label' => 'Mode de calcul',
+                'choices' => [
+                    'Horizontal (Longueur × Largeur) — Terrasse, Sol, Plafond' => Measurement::CATEGORY_HORIZONTAL,
+                    'Vertical (Largeur × Hauteur) — Mur, Façade, Clôture' => Measurement::CATEGORY_VERTICAL,
+                    'Linéaire (Longueur seule) — Plinthe, Garde-corps' => Measurement::CATEGORY_LINEAR,
+                ],
+                'attr' => ['data-category-selector' => 'true'],
+            ])
+            ->add('length', NumberType::class, [
+                'label' => sprintf('Longueur (%s)', $lengthUnitLabel),
+                'required' => false,
+                'scale' => 2,
+                'attr' => ['step' => '0.01', 'min' => '0', 'data-field' => 'length'],
+            ])
+            ->add('width', NumberType::class, [
+                'label' => sprintf('Largeur (%s)', $lengthUnitLabel),
+                'required' => false,
+                'scale' => 2,
+                'attr' => ['step' => '0.01', 'min' => '0', 'data-field' => 'width'],
+            ])
+            ->add('height', NumberType::class, [
+                'label' => sprintf('Hauteur (%s)', $lengthUnitLabel),
+                'required' => false,
+                'scale' => 2,
+                'attr' => ['step' => '0.01', 'min' => '0', 'data-field' => 'height'],
             ])
             ->add('specificities', TextareaType::class, [
-                'label' => 'Spécificités',
+                'label' => 'Spécificités / Contraintes',
                 'required' => false,
-                'empty_data' => '',
-                'attr' => ['rows' => 3, 'placeholder' => 'Angles, ouvertures, contraintes particulières...'],
+                'attr' => ['rows' => 2, 'placeholder' => 'Ex: Pente 2%, découpes autour d\'un poteau...'],
             ])
             ->add('photo', EntityType::class, [
                 'class' => Photo::class,
                 'choices' => $options['photos'],
-                'choice_label' => static fn (Photo $photo): string => basename((string) $photo->getFilePath()),
-                'label' => 'Photo associée',
-                'placeholder' => 'Aucune photo',
+                'choice_label' => static fn (Photo $photo) => basename((string) $photo->getFilePath()),
                 'required' => false,
-            ])
-            ->add('width', NumberType::class, [
-                'label' => sprintf('Largeur (%s)', $lengthUnit),
-                'scale' => 'imperial' === $unitSystem ? 2 : 1,
-                'attr' => ['step' => 'imperial' === $unitSystem ? '0.01' : '0.1', 'min' => $minimumLength, 'max' => $maximumLength],
-                'constraints' => [
-                    new GreaterThan(value: 0, message: 'La largeur doit être supérieure à 0.'),
-                    new LessThanOrEqual(value: $maximumLength, message: 'La largeur ne peut pas dépasser la limite autorisée.'),
-                ],
-            ])
-            ->add('height', NumberType::class, [
-                'label' => sprintf('Hauteur (%s)', $lengthUnit),
-                'scale' => 'imperial' === $unitSystem ? 2 : 1,
-                'attr' => ['step' => 'imperial' === $unitSystem ? '0.01' : '0.1', 'min' => $minimumLength, 'max' => $maximumLength],
-                'constraints' => [
-                    new GreaterThan(value: 0, message: 'La hauteur doit être supérieure à 0.'),
-                    new LessThanOrEqual(value: $maximumLength, message: 'La hauteur ne peut pas dépasser la limite autorisée.'),
-                ],
-            ])
-        ;
-
-        foreach (['width', 'height'] as $field) {
-            $builder->get($field)->addModelTransformer(new CallbackTransformer(
-                static fn (?float $meters): ?float => null === $meters
-                    ? null
-                    : UnitCatalog::convert($meters, 'length', 'metric', $unitSystem),
-                static fn (?float $value): ?float => null === $value
-                    ? null
-                    : UnitCatalog::convert($value, 'length', $unitSystem, 'metric'),
-            ));
-        }
+                'placeholder' => 'Aucune photo associée',
+                'label' => 'Photo du chantier',
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
+        $resolver->setDefaults([    
             'data_class' => Measurement::class,
-            'unit_system' => 'metric',
             'photos' => [],
+            'unit_system' => 'metric',
+            'is_exterior' => false,
         ]);
-        $resolver->setAllowedValues('unit_system', ['metric', 'imperial']);
-        $resolver->setAllowedTypes('photos', 'array');
+
+        $resolver->setAllowedTypes('unit_system', 'string');
+        $resolver->setAllowedTypes('is_exterior', 'bool');
     }
 }

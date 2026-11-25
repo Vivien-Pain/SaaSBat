@@ -12,7 +12,7 @@
             </div>
             <div class="project-info-banner">
                 <span>ⓘ</span>
-                <span>{{ 'Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.'|trans }} {{ 'La main-d’œuvre est ajustée selon l’état du support.'|trans }}</span>
+                <span>{{ 'Organisez les cotes par zone (intérieure ou extérieure). Les dimensions demandées s’adaptent automatiquement au type d’ouvrage (terrasse, mur, plafond, linéaire).'|trans }} {{ 'La main-d’œuvre est ajustée selon l’état du support.'|trans }}</span>
             </div>
 
             <div class="measurements-layout">
@@ -50,13 +50,57 @@
                                     <p class="measurement-empty-hint">{{ 'Utilisez le bouton « Ajouter une cote » pour commencer.'|trans }}</p>
                                 </div>
                             {% else %}
+                                {% set legacyWorkLabels = {
+                                    'interior': 'Mur intérieur',
+                                    'exterior': 'Mur extérieur',
+                                    'ceiling': 'Plafond',
+                                    'floor': 'Sol'
+                                } %}
+                                {% set supportLabels = {
+                                    'neuf': 'Neuf / Brut',
+                                    'bon': 'Bon état',
+                                    'a_preparer': 'À préparer',
+                                    'degrade': 'Dégradé',
+                                    'new': 'Neuf / sain',
+                                    'good': 'Bon état',
+                                    'to_prepare': 'À préparer',
+                                    'damaged': 'Dégradé'
+                                } %}
                                 <div class="measurement-list">
                                     {% for measurement in selectedZone.measurements %}
+                                        {% set unitSystem = app.user.unitSystem|default('metric') %}
+                                        {% set isLinear = measurement.surfaceCategory == 'linear' %}
+                                        {% set valueDisplay = isLinear
+                                            ? convert_units(measurement.calculatedArea, 'length', 'metric', unitSystem)
+                                            : convert_units(measurement.calculatedArea, 'area', 'metric', unitSystem)
+                                        %}
+                                        {% set unitDisplay = isLinear ? unit_symbol('length', unitSystem) : unit_symbol('area', unitSystem) %}
+
                                         <article class="measurement-row">
-                                            <div><strong>{{ measurement.name }}</strong><small>{{ ({interior: 'Mur intérieur', exterior: 'Mur extérieur', ceiling: 'Plafond', floor: 'Sol'}[measurement.wallType]|default(measurement.wallType)|trans) }} · {{ ({new: 'Neuf / sain', good: 'Bon état', to_prepare: 'À préparer', damaged: 'Dégradé'}[measurement.supportCondition]|default(measurement.supportCondition)|trans) }}</small>{% if measurement.photo %}<small>{{ 'Photo associée'|trans }}: <a href="{{ measurement.photo.filePath }}">{{ measurement.photo.filePath|split('/')|last }}</a></small>{% endif %}</div>
-                                            {% set unitSystem = app.user.unitSystem|default('metric') %}
-                                            {% set area = convert_units(measurement.calculatedArea, 'area', 'metric', unitSystem) %}
-                                            <div class="measurement-row-actions"><strong>{{ area|localized_number(app.request.locale, 2) }} {{ unit_symbol('area', unitSystem) }}</strong><form method="post" action="{{ path('app_project_measurement_delete', {id: project.id, measurementId: measurement.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette cote ?'|trans }}');"><input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}"><button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button></form></div>
+                                            <div>
+                                                <strong>{{ measurement.name }}</strong>
+                                                <small>
+                                                    {% if measurement.wallType %}{{ (legacyWorkLabels[measurement.wallType]|default(measurement.wallType)|trans) }} · {% endif %}
+                                                    {% if measurement.supportCondition %}{{ (supportLabels[measurement.supportCondition]|default(measurement.supportCondition)|trans) }} · {% endif %}
+                                                    {% if measurement.surfaceCategory == 'horizontal' %}
+                                                        {{ measurement.length }} × {{ measurement.width }} m
+                                                    {% elseif measurement.surfaceCategory == 'linear' %}
+                                                        {{ measurement.length }} m
+                                                    {% else %}
+                                                        {{ measurement.width }} × {{ measurement.height }} m
+                                                    {% endif %}
+                                                </small>
+                                                {% if measurement.photo %}
+                                                    <small>{{ 'Photo associée'|trans }}: <a href="{{ measurement.photo.filePath }}">{{ measurement.photo.filePath|split('/')|last }}</a></small>
+                                                {% endif %}
+                                            </div>
+                                            <div class="measurement-row-actions">
+                                                <strong>{{ valueDisplay|localized_number(app.request.locale, 2) }} {{ unitDisplay }}</strong>
+                                                <form method="post" action="{{ path('app_project_measurement_delete', {id: project.id, measurementId: measurement.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette cote ?'|trans }}');">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_measurement_' ~ measurement.id) }}">
+                                                    <button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button>
+                                                </form>
+                                            </div>
                                         </article>
                                     {% endfor %}
                                 </div>
@@ -69,8 +113,38 @@
                             </div>
                             {{ form_start(measurementForm, {attr: {id: 'measurement-form'}}) }}
                                 {{ component('form_field', { field: measurementForm.name }) }}
-                                <div class="form-row">{{ component('form_field', { field: measurementForm.wallType }) }}{{ component('form_field', { field: measurementForm.supportCondition }) }}</div>
-                                <div class="form-row">{{ component('form_field', { field: measurementForm.width }) }}{{ component('form_field', { field: measurementForm.height }) }}</div>
+                                <div class="form-row">
+                                    {{ component('form_field', { field: measurementForm.wallType }) }}
+                                    {{ component('form_field', { field: measurementForm.supportCondition }) }}
+                                </div>
+
+                                <datalist id="work-type-suggestions">
+                                    {% if selectedZone.isExterior %}
+                                        <option value="Terrasse bois / composite">
+                                        <option value="Terrasse dalle / carrelage">
+                                        <option value="Allée / Cour / Pavage">
+                                        <option value="Façade / Pignon">
+                                        <option value="Clôture / Muret">
+                                        <option value="Toiture / Couverture">
+                                        <option value="Garde-corps / Bordure">
+                                    {% else %}
+                                        <option value="Mur intérieur">
+                                        <option value="Cloison sèche (Placo)">
+                                        <option value="Sol / Parquet / Carrelage">
+                                        <option value="Plafond / Faux-plafond">
+                                        <option value="Plinthes / Moulures">
+                                        <option value="Escalier / Trémie">
+                                    {% endif %}
+                                </datalist>
+
+                                {{ component('form_field', { field: measurementForm.surfaceCategory }) }}
+
+                                <div id="dimensions-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                                    <div data-dim-wrapper="length">{{ component('form_field', { field: measurementForm.length }) }}</div>
+                                    <div data-dim-wrapper="width">{{ component('form_field', { field: measurementForm.width }) }}</div>
+                                    <div data-dim-wrapper="height">{{ component('form_field', { field: measurementForm.height }) }}</div>
+                                </div>
+
                                 {{ component('form_field', { field: measurementForm.specificities }) }}
                                 {{ component('form_field', { field: measurementForm.photo }) }}
                                 <div class="zone-form-actions"><button class="button-primary zone-submit" type="submit">{{ 'Enregistrer la cote'|trans }}</button></div>
@@ -84,4 +158,71 @@
         </div>
     </main>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categorySelect = document.querySelector('[data-category-selector="true"]');
+    const wallTypeSelect = document.querySelector('select[name$="[wallType]"]');
+    const lengthInput = document.querySelector('[data-field="length"]');
+    const widthInput = document.querySelector('[data-field="width"]');
+    const heightInput = document.querySelector('[data-field="height"]');
+
+    if (!categorySelect || !lengthInput || !widthInput || !heightInput) return;
+
+    const lengthWrapper = document.querySelector('[data-dim-wrapper="length"]');
+    const widthWrapper = document.querySelector('[data-dim-wrapper="width"]');
+    const heightWrapper = document.querySelector('[data-dim-wrapper="height"]');
+
+    const horizontalTypes = ['terrasse', 'allee_pavage', 'sol_interieur', 'plafond', 'toiture'];
+    const verticalTypes = ['facade', 'cloture', 'mur_cloison'];
+    const linearTypes = ['garde_corps', 'plinthes'];
+
+    if (wallTypeSelect) {
+        wallTypeSelect.addEventListener('change', function () {
+            if (horizontalTypes.includes(this.value)) {
+                categorySelect.value = 'horizontal';
+            } else if (verticalTypes.includes(this.value)) {
+                categorySelect.value = 'vertical';
+            } else if (linearTypes.includes(this.value)) {
+                categorySelect.value = 'linear';
+            }
+            updateVisibleFields();
+        });
+    }
+
+    function updateVisibleFields() {
+        const mode = categorySelect.value;
+
+        if (mode === 'horizontal') {
+            lengthWrapper.style.display = '';
+            widthWrapper.style.display = '';
+            heightWrapper.style.display = 'none';
+            heightInput.value = '';
+            lengthInput.required = true;
+            widthInput.required = true;
+            heightInput.required = false;
+        } else if (mode === 'vertical') {
+            lengthWrapper.style.display = 'none';
+            lengthInput.value = '';
+            widthWrapper.style.display = '';
+            heightWrapper.style.display = '';
+            lengthInput.required = false;
+            widthInput.required = true;
+            heightInput.required = true;
+        } else if (mode === 'linear') {
+            lengthWrapper.style.display = '';
+            widthWrapper.style.display = 'none';
+            heightWrapper.style.display = 'none';
+            widthInput.value = '';
+            heightInput.value = '';
+            lengthInput.required = true;
+            widthInput.required = false;
+            heightInput.required = false;
+        }
+    }
+
+    categorySelect.addEventListener('change', updateVisibleFields);
+    updateVisibleFields();
+});
+</script>
 {% endblock %}

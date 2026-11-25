@@ -201,8 +201,13 @@ final class ProjectController extends AbstractController
 
         $user = $this->getUser();
         $unitSystem = $user instanceof User ? $user->getUnitSystem() : 'metric';
+        $actionParams = ['id' => $project->getId()];
+        if (null !== $selectedZone) {
+            $actionParams['zone'] = $selectedZone->getId();
+        }
+
         $form = $this->createForm(MeasurementType::class, $measurement, [
-            'action' => $this->generateUrl('app_project_measurement_add', ['id' => $project->getId()]),
+            'action' => $this->generateUrl('app_project_measurement_add', $actionParams),
             'unit_system' => $unitSystem,
             'photos' => $project->getPhotos()->toArray(),
         ]);
@@ -217,9 +222,11 @@ final class ProjectController extends AbstractController
                 }
 
                 $measurement->setZone($selectedZone);
-                $calculatedArea = $measurement->getWidth() * $measurement->getHeight();
-                if ($calculatedArea > 9999.9) {
-                    $this->addFlash('error', 'La surface calculée ne peut pas dépasser 9999,9 m².');
+                $measurement->computeArea();
+                $calculatedArea = $measurement->getCalculatedArea();
+
+                if ($calculatedArea <= 0) {
+                    $this->addFlash('error', 'Veuillez renseigner des dimensions valides pour le mode de calcul choisi.');
                     return $this->render('home/project_measurements.html.twig', [
                         'project' => $project,
                         'zones' => $project->getZones(),
@@ -227,7 +234,17 @@ final class ProjectController extends AbstractController
                         'selectedZone' => $selectedZone,
                     ]);
                 }
-                $measurement->setCalculatedArea($calculatedArea);
+
+                if ($calculatedArea > 9999.9) {
+                    $this->addFlash('error', 'La surface ou longueur calculée ne peut pas dépasser 9999,9.');
+                    return $this->render('home/project_measurements.html.twig', [
+                        'project' => $project,
+                        'zones' => $project->getZones(),
+                        'measurementForm' => $form->createView(),
+                        'selectedZone' => $selectedZone,
+                    ]);
+                }
+
                 $entityManager->persist($measurement);
                 $entityManager->flush();
                 $this->addFlash('success', 'La cote a bien été ajoutée.');
