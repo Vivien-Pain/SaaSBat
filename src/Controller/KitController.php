@@ -11,6 +11,7 @@ use App\Form\KitType;
 use App\Form\MaterialType;
 use App\Repository\KitRepository;
 use App\Repository\MaterialRepository;
+use App\Service\UnitCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -61,9 +62,36 @@ final class KitController extends AbstractController
             );
         }
 
+        $unitSystem = $user->getUnitSystem();
+        $hourlyRate = $user->getCompany()?->getHourlyRate();
+        $kitCosts = [];
+        foreach ($kits as $kit) {
+            $materialsCost = UnitCatalog::convertUnitPrice(
+                $kit->getMaterialCostPerArea(),
+                'area',
+                'metric',
+                $unitSystem,
+            );
+            $laborCost = null === $hourlyRate
+                ? null
+                : UnitCatalog::convertUnitPrice(
+                    $kit->getLaborCostPerArea($hourlyRate),
+                    'area',
+                    'metric',
+                    $unitSystem,
+                );
+
+            $kitCosts[$kit->getId()] = [
+                'materials' => $materialsCost,
+                'labor' => $laborCost,
+                'total' => null === $laborCost ? null : round($materialsCost + $laborCost, 2),
+            ];
+        }
+
         return $this->render('kit/index.html.twig', [
             'kits' => $kits,
             'kitMaterials' => $kitMaterials,
+            'kitCosts' => $kitCosts,
             'materials' => $materialsQuery->getQuery()->getResult(),
             'user' => $user,
             'search' => $search,

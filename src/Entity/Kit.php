@@ -77,6 +77,99 @@ class Kit
         return $this;
     }
 
+    public function getMaterialCostPerArea(): float
+    {
+        return $this->calculateForArea(1.0, null)['material_total'];
+    }
+
+    public function getLaborCostPerArea(float $hourlyRate): float
+    {
+        return $this->calculateForArea(1.0, $hourlyRate)['labor_total']
+            ?? throw new \LogicException('A configured hourly rate must produce a labor cost.');
+    }
+
+    /**
+     * @return array{
+     *     area: float,
+     *     materials: list<array{material: Material, quantity: float, unit_price: float, total: float}>,
+     *     material_total: float,
+     *     labor_hours: ?float,
+     *     labor_total: ?float,
+     *     total: ?float
+     * }
+     */
+    public function calculateForMeasurement(Measurement $measurement, ?float $hourlyRate): array
+    {
+        if (!in_array($measurement->getSurfaceCategory(), [Measurement::CATEGORY_VERTICAL, Measurement::CATEGORY_HORIZONTAL], true)) {
+            throw new \InvalidArgumentException('Kits can only be calculated for area-based measurements.');
+        }
+
+        return $this->calculateForArea($measurement->getCalculatedArea(), $hourlyRate);
+    }
+
+    /**
+     * @return array{
+     *     area: float,
+     *     materials: list<array{material: Material, quantity: float, unit_price: float, total: float}>,
+     *     material_total: float,
+     *     labor_hours: ?float,
+     *     labor_total: ?float,
+     *     total: ?float
+     * }
+     */
+    private function calculateForArea(float $area, ?float $hourlyRate): array
+    {
+        if (!is_finite($area) || $area <= 0) {
+            throw new \InvalidArgumentException('The measured area must be greater than zero.');
+        }
+
+        if (null !== $hourlyRate && (!is_finite($hourlyRate) || $hourlyRate < 0)) {
+            throw new \InvalidArgumentException('The hourly rate must be zero or greater.');
+        }
+
+        if (null !== $hourlyRate && null === $this->laborTime) {
+            throw new \LogicException('A kit must have a labor time to calculate its cost.');
+        }
+
+        $materials = [];
+        $materialTotal = 0.0;
+        foreach ($this->kitMaterials as $kitMaterial) {
+            $material = $kitMaterial->getMaterial();
+            $quantity = $kitMaterial->getQuantity();
+            $unitPrice = $material?->getUnitPrice();
+
+            if (null === $material || null === $quantity || null === $unitPrice) {
+                throw new \LogicException('A kit must have complete material data to calculate its cost.');
+            }
+
+            if ($this->user !== $material->getUser()) {
+                throw new \LogicException('A kit can only include materials from its own artisan catalog.');
+            }
+
+            $materialQuantity = $area * $quantity;
+            $lineTotal = round($materialQuantity * (float) $unitPrice, 2);
+            $materials[] = [
+                'material' => $material,
+                'quantity' => $materialQuantity,
+                'unit_price' => (float) $unitPrice,
+                'total' => $lineTotal,
+            ];
+            $materialTotal += $lineTotal;
+        }
+
+        $laborHours = null === $hourlyRate ? null : $area * $this->laborTime;
+        $laborTotal = null === $laborHours ? null : round($laborHours * $hourlyRate, 2);
+
+        return [
+            'area' => $area,
+            'materials' => $materials,
+            'material_total' => round($materialTotal, 2),
+            'labor_hours' => $laborHours,
+            'labor_total' => $laborTotal,
+            'total' => null === $laborTotal ? null : round($materialTotal + $laborTotal, 2),
+        ];
+    }
+
     /**
      * @return Collection<int, KitMaterial>
      */

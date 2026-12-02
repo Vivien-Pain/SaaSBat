@@ -63,8 +63,12 @@ final class LocalizationExtension
     }
 
     #[AsTwigFunction('convert_unit_price')]
-    public function convertUnitPrice(float|int $price, ?string $unit, string $from, string $to): float
+    public function convertUnitPrice(float|int|string $price, ?string $unit, string $from, string $to): float
     {
+        if (!is_numeric($price)) {
+            throw new \InvalidArgumentException('Only numeric prices can be converted.');
+        }
+
         return UnitCatalog::convertUnitPrice((float) $price, $unit, $from, $to);
     }
 }

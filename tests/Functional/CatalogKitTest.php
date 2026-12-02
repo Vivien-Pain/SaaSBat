@@ -4,6 +4,7 @@ namespace App\Tests\Functional;
 
 use App\Entity\Kit;
 use App\Entity\KitMaterial;
+use App\Entity\Measurement;
 use App\Entity\Material;
 use App\Entity\User;
 use App\Tests\AbstractWebTestCase;
@@ -12,11 +13,12 @@ final class CatalogKitTest extends AbstractWebTestCase
 {
     public function testAuthenticatedArtisanCanViewKitComposition(): void
     {
-        [, $user] = $this->createArtisan('kits@example.test', 'Entreprise Kits', 'Kit Test');
+        [$company, $user] = $this->createArtisan('kits@example.test', 'Entreprise Kits', 'Kit Test');
+        $company->setHourlyRate(40.0);
 
         $kit = (new Kit())
             ->setName('Enduit de finition')
-            ->setLaborTime(0.25)
+            ->setLaborTime(0.5)
             ->setUser($user);
         $material = (new Material())
             ->setName('Enduit')
@@ -38,7 +40,73 @@ final class CatalogKitTest extends AbstractWebTestCase
         self::assertSelectorTextContains('.kit-card', 'Enduit de finition');
         self::assertSelectorTextContains('.kit-material-list', 'Enduit (kg)');
         self::assertSelectorTextContains('.kit-material-list', '5');
+        self::assertSelectorTextContains('.kit-cost-materials', '12,50');
+        self::assertSelectorTextContains('.kit-cost-labor', '20,00');
+        self::assertSelectorTextContains('.kit-cost-total', '32,50');
         self::assertSelectorExists('.sidebar-link[href="/kits"].is-active');
+    }
+
+    public function testKitCalculatesMaterialAndLaborForAreaMeasurementsButRejectsLinearOnes(): void
+    {
+        [, $user] = $this->createArtisan('calculation@example.test', 'Entreprise Calcul', 'Calcul Test');
+        $kit = (new Kit())
+            ->setName('Isolation')
+            ->setLaborTime(0.5)
+            ->setUser($user);
+        $material = (new Material())
+            ->setName('Laine')
+            ->setUnit('kg')
+            ->setUnitPrice('2.5')
+            ->setUser($user);
+        $kit->addKitMaterial((new KitMaterial())->setMaterial($material)->setQuantity(5.0));
+
+        $areaMeasurement = (new Measurement())
+            ->setSurfaceCategory(Measurement::CATEGORY_HORIZONTAL)
+            ->setLength(4.0)
+            ->setWidth(3.0);
+        $calculation = $kit->calculateForMeasurement($areaMeasurement, 40.0);
+
+        self::assertSame(12.0, $calculation['area']);
+        self::assertSame(60.0, $calculation['materials'][0]['quantity']);
+        self::assertSame(150.0, $calculation['material_total']);
+        self::assertSame(6.0, $calculation['labor_hours']);
+        self::assertSame(240.0, $calculation['labor_total']);
+        self::assertSame(390.0, $calculation['total']);
+
+        $linearMeasurement = (new Measurement())
+            ->setSurfaceCategory(Measurement::CATEGORY_LINEAR)
+            ->setLength(4.0);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $kit->calculateForMeasurement($linearMeasurement, 40.0);
+    }
+
+    public function testKitAndMaterialCostsAreDisplayedInTheUsersImperialUnits(): void
+    {
+        [$company, $user] = $this->createArtisan('imperial-kits@example.test', 'Entreprise Impériale', 'Artisan Impérial');
+        $company->setHourlyRate(40.0);
+        $user->setUnitSystem('imperial');
+
+        $kit = (new Kit())
+            ->setName('Revêtement')
+            ->setLaborTime(0.5)
+            ->setUser($user);
+        $material = (new Material())
+            ->setName('Panneau')
+            ->setUnit('area')
+            ->setUnitPrice('10.0')
+            ->setUser($user);
+        $kit->addKitMaterial((new KitMaterial())->setMaterial($material)->setQuantity(1.0));
+        $this->persistAndFlush($kit, $material, ...$kit->getKitMaterials()->toArray());
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/kits');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.artisan-materials', '0,93');
+        self::assertSelectorTextContains('.kit-cost-materials', '0,93');
+        self::assertSelectorTextContains('.kit-cost-labor', '1,86');
+        self::assertSelectorTextContains('.kit-cost-total', '2,79');
     }
 
     public function testEachArtisanCanCreatePrivateKitsMaterialsAndComposeKit(): void
@@ -130,6 +198,7 @@ final class CatalogKitTest extends AbstractWebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.kit-card', 'Matériau A');
+        self::assertSelectorTextContains('.kit-cost-missing-rate', 'Renseignez un taux horaire');
         $kitMaterial = $this->entityManager->getRepository(KitMaterial::class)->findOneBy([
             'kit' => $ownKit,
             'material' => $ownMaterial,

@@ -30,7 +30,9 @@
                     {% for material in materials %}
                         <article class="client-card">
                             <h3 class="card-title">{{ material.name }}</h3>
-                            <p class="card-text">{{ material.unitPrice|localized_currency(app.request.locale) }} / {{ unit_symbol(material.unit, app.user.unitSystem|default('metric')) }}</p>
+                            {% set unitSystem = app.user.unitSystem|default('metric') %}
+                            {% set unitPrice = convert_unit_price(material.unitPrice, material.unit, 'metric', unitSystem) %}
+                            <p class="card-text">{{ unitPrice|localized_currency(app.request.locale) }} / {{ unit_symbol(material.unit, unitSystem) }}</p>
                         </article>
                     {% endfor %}
                 </div>
@@ -61,6 +63,25 @@
                             {% set laborTimeHasDecimal = laborTime|round(1) != laborTime|round(0) %}
                             <strong>{{ laborTime|localized_number(app.request.locale, laborTimeHasDecimal ? 1 : 0) }} h/{{ unit_symbol('area', unitSystem) }}</strong>
                         </p>
+                        <section class="kit-cost-estimate">
+                            <h3>{{ 'Estimation par surface'|trans }}</h3>
+                            <p class="kit-cost-materials">
+                                <span>{{ 'Coût des matériaux'|trans }}</span>
+                                <strong>{{ kitCosts[kit.id].materials|localized_currency(app.request.locale) }} / {{ unit_symbol('area', unitSystem) }}</strong>
+                            </p>
+                            {% if kitCosts[kit.id].labor is not null %}
+                                <p class="kit-cost-labor">
+                                    <span>{{ 'Coût de la main-d’œuvre'|trans }}</span>
+                                    <strong>{{ kitCosts[kit.id].labor|localized_currency(app.request.locale) }} / {{ unit_symbol('area', unitSystem) }}</strong>
+                                </p>
+                                <p class="kit-cost-total">
+                                    <span>{{ 'Coût total estimé'|trans }}</span>
+                                    <strong>{{ kitCosts[kit.id].total|localized_currency(app.request.locale) }} / {{ unit_symbol('area', unitSystem) }}</strong>
+                                </p>
+                            {% else %}
+                                <p class="kit-cost-missing-rate">{{ 'Renseignez un taux horaire dans le profil pour inclure la main-d’œuvre.'|trans }}</p>
+                            {% endif %}
+                        </section>
                         <div class="kit-composition">
                             <h3>{{ (unitSystem == 'imperial' ? 'Composition par sq ft' : 'Composition par m²')|trans }}</h3>
                             {% if kitMaterials[kit.id] is empty %}

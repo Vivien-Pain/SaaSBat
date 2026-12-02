@@ -1,4 +1,4 @@
-MVP — suivi au 25/11/2026
+MVP — suivi au 02/12/2026
 
 Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
@@ -10,8 +10,8 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 - [x] Unités normalisées : unités techniques au catalogue, libellés traduits, conversions d'affichage; les cotes restent stockées en métrique.
 - [x] Dossier chantier : clients, chantiers, zones et photos sont gérés. Les cotes sont rattachées aux zones.
 - [x] Saisie détaillée des cotes : formulaire par zone, dimensions, type de surface, état du support, calcul de surface et rattachement optionnel à une photo du chantier.
-- [~] Système d'ouvrages (Kits) : chaque artisan possède son propre catalogue de kits et de matériaux, même lorsque plusieurs comptes sont rattachés à la même entreprise. Temps de pose et quantités stockés par m², convertis à l'affichage selon le système préféré; le calcul des prix reste à faire.
-- [~] Génération des calculs : le taux horaire de l'entreprise est configurable dans le profil; les quantités de matériaux, la main-d'œuvre et les totaux restent à calculer à partir des cotes et des kits.
+- [~] Système d'ouvrages (Kits) : chaque artisan possède son propre catalogue de kits et de matériaux, même lorsque plusieurs comptes sont rattachés à la même entreprise. Temps de pose et quantités stockés par m², convertis à l'affichage selon le système préféré. Une estimation du coût par surface (matériaux + pose si le taux horaire est renseigné) est affichée au catalogue. Le rattachement d'un kit à une cote reste à faire.
+- [~] Génération des calculs : le coût estimé par m² est calculé à partir de la composition du kit et du taux horaire de l'entreprise. Le calcul des quantités et des totaux pour une cote surfacique reste à relier au futur devis. Les cotes linéaires sont exclues des calculs pour le moment.
 - [ ] Devis PDF détaillé : créer Quote et QuoteLine, vérifier la présence du profil entreprise, puis générer le PDF avec les informations légales, le client, le détail et le total.
 
 ## Recherche et filtres
@@ -22,13 +22,13 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
 ## N.T.H. (hors MVP)
 
-- [ ] Bon de commande séparé : générer une liste exportable des matériaux et quantités.
+- [ ] Bon de commande séparé : générer une liste exportable des matériaux et quantités, à partir des quantités calculées dans un devis.
 - [ ] Outil de dessin web : annoter les cotes et tracer des lignes directement sur la photo du chantier.
 - [ ] Actualisation des tarifs : connecter une API JSON pour mettre à jour les prix des matériaux des kits.
 
 ## Prochaine étape recommandée
 
-1. Tester le catalogue sur un exemple réel de kit et matériaux.
-2. Implémenter et tester les calculs à partir des surfaces, des kits et du taux horaire configuré.
-3. Créer les devis et leurs lignes, puis générer le PDF avec les informations légales.
+1. Rattacher les kits aux cotes surfaciques et calculer les quantités totales de matériaux et de main-d’œuvre.
+2. Créer les devis et leurs lignes; définir la règle de TVA avant le calcul HT/TTC.
+3. Générer le PDF avec les informations légales, le détail des lignes et les totaux.
 
