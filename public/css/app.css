@@ -1787,3 +1787,173 @@ p {
         font-size: 34px;
     }
 }
+
+/* Responsive tables & card-heading actions */
+.card-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.data-table thead th {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: rgba(248, 245, 239, 0.7);
+}
+
+.data-table tbody tr:hover {
+    background: rgba(233, 238, 251, 0.35);
+}
+
+.data-table tfoot th {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    font-weight: 700;
+    border-top: 2px solid var(--line);
+    border-bottom: none;
+}
+
+/* Project quotes card & list */
+.project-quotes {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.project-quote-list {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.project-quote-list li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.project-quote-list li a:hover {
+    border-color: var(--brand);
+    background: var(--blue-soft);
+}
+
+.project-quote-list li a strong {
+    color: var(--brand);
+    font-weight: 700;
+}
+
+/* Project detail tabs (single-column, zero-scroll) */
+.project-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0 16px;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 0;
+}
+
+.project-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.project-tab:hover {
+    color: var(--brand);
+}
+
+.project-tab.is-active {
+    color: var(--brand);
+    border-bottom-color: var(--brand);
+}
+
+.project-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.project-tab-panel {
+    display: none;
+}
+
+.project-tab-panel.is-active {
+    display: block;
+}
+
+/* Compact vertical rhythm across all pages to reduce unnecessary scrolling */
+.form-page {
+    padding: 24px 28px;
+}
+
+.form-heading {
+    margin-bottom: 18px;
+}
+
+.form-heading h1 {
+    margin: 4px 0;
+    font-size: 32px;
+}
+
+.form-heading p {
+    font-size: 15px;
+}
+
+.form-card {
+    padding: 22px 24px;
+}
+
+.project-status-card {
+    margin: 0 0 16px;
+    padding: 14px 20px;
+}
+
+.project-tabs {
+    margin: 14px 0 14px;
+}

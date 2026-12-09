@@ -29,6 +29,7 @@
             {% if materials is empty %}
                 <p>{{ 'Aucun matériau dans ce devis.'|trans }}</p>
             {% else %}
+                <div class="table-responsive">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -59,6 +60,7 @@
                         </tr>
                     </tfoot>
                 </table>
+                </div>
             {% endif %}
         </section>
     </div></main>

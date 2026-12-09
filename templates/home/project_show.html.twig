@@ -5,7 +5,12 @@
     {{ component('Sidebar') }}
     <main class="form-page project-detail-page"><div class="form-container project-detail-container">
         <a class="back-link" href="{{ path('app_projects') }}">{{ '← Retour aux chantiers'|trans }}</a>
-        <div class="form-heading"><p class="eyebrow">{{ 'Dossier chantier'|trans }}</p><h1>{{ project.name }}</h1><p>{{ 'Client :'|trans }} {{ project.client.fullName }}</p></div>
+        <div class="form-heading">
+            <p class="eyebrow">{{ 'Dossier chantier'|trans }}</p>
+            <h1>{{ project.name }}</h1>
+            <p>{{ 'Client :'|trans }} {{ project.client.fullName }}</p>
+        </div>
+
         <section class="project-status-card">
             <div>
                 <p class="eyebrow">{{ 'État du chantier'|trans }}</p>
@@ -23,83 +28,153 @@
                 <button class="button-primary" type="submit">{{ 'Enregistrer'|trans }}</button>
             </form>
         </section>
-        <a class="button-primary project-measurements-link" href="{{ path('app_project_measurements', {id: project.id}) }}">{{ 'Saisir les cotes →'|trans }}</a>
-        <section class="project-quotes">
-            <div class="card-heading">
-                <div><p class="eyebrow">{{ 'Chiffrage'|trans }}</p><h2>{{ 'Devis'|trans }}</h2></div>
-                <form method="post" action="{{ path('app_quote_new', {id: project.id}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('create_quote_' ~ project.id) }}">
-                    <button class="button-primary" type="submit">{{ 'Créer un devis'|trans }}</button>
-                </form>
-            </div>
-            {% if quotes is empty %}
-                <p>{{ 'Aucun devis pour ce chantier.'|trans }}</p>
-            {% else %}
-                <ul class="project-quote-list">
-                    {% for quote in quotes %}
-                        <li>
-                            <a href="{{ path('app_quote_show', {id: quote.id}) }}">
-                                <strong>{{ quote.reference }}</strong>
-                                <span>{{ (quote.status == 'sent' ? 'Envoyé' : 'Brouillon')|trans }}</span>
-                                <span>{{ quote.totalTtc|localized_currency(app.request.locale) }} {{ 'TTC'|trans }}</span>
-                            </a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-        </section>
-        <div class="project-info-banner"><span>ⓘ</span> {{ 'Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.'|trans }}</div>
-        <div class="project-detail-grid">
-        <aside class="zone-panel">
-            <div class="zone-panel-header"><strong>{{ 'ZONES'|trans }}</strong><button type="button" class="zone-add-trigger" onclick="document.getElementById('zone-form').scrollIntoView()">{{ '＋ Ajouter'|trans }}</button></div>
-            {% for zone in project.zones %}<div class="zone-item {{ loop.first ? 'is-selected' : '' }}"><span>{{ zone.name }}</span><small>{{ zone.measurements|length }} {{ (zone.measurements|length == 1 ? 'cote' : 'cotes')|trans }}</small></div>{% else %}<p class="zone-empty">{{ 'Aucune zone ajoutée.'|trans }}</p>{% endfor %}
-        </aside>
-        <div class="zone-content">
+
         {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
         {% for message in app.flashes('error') %}<p class="form-errors">{{ message|trans }}</p>{% endfor %}
-        <section class="form-card" id="zone-form">
-            <div class="card-heading">
-                <div>
-                    <p class="eyebrow">{{ 'Organisation du chantier'|trans }}</p>
-                    <h2>{{ 'Ajouter une zone'|trans }}</h2>
+
+        <nav class="project-tabs" role="tablist" aria-label="{{ 'Sections du chantier'|trans }}">
+            <button type="button" class="project-tab is-active" data-tab="zones" role="tab" aria-selected="true">
+                {{ 'Zones & Cotes'|trans }} <span class="project-tab-count">{{ project.zones|length }}</span>
+            </button>
+            <button type="button" class="project-tab" data-tab="quotes" role="tab" aria-selected="false">
+                {{ 'Devis'|trans }} <span class="project-tab-count">{{ quotes|length }}</span>
+            </button>
+            <button type="button" class="project-tab" data-tab="photos" role="tab" aria-selected="false">
+                {{ 'Photos'|trans }} <span class="project-tab-count">{{ project.photos|length }}</span>
+            </button>
+        </nav>
+
+        {# Onglet 1 : Zones & Cotes #}
+        <div class="project-tab-panel is-active" data-tab-panel="zones">
+            <section class="form-card" id="zone-form">
+                <div class="card-heading">
+                    <div>
+                        <p class="eyebrow">{{ 'Étape 1 · Organisation'|trans }}</p>
+                        <h2>{{ 'Zones & Cotes'|trans }}</h2>
+                    </div>
+                    <a class="button-primary" href="{{ path('app_project_measurements', {id: project.id}) }}">{{ 'Saisir les cotes →'|trans }}</a>
                 </div>
-                <span class="card-heading-icon" aria-hidden="true">＋</span>
-            </div>
-            {{ form_start(zoneForm) }}
-                {{ component('form_field', { field: zoneForm.name }) }}
-                <div class="form-field checkbox-field">
-                    {{ form_widget(zoneForm.isExterior, { attr: { class: 'zone-checkbox' } }) }}
-                    {{ form_label(zoneForm.isExterior) }}
+
+                {% if project.zones is not empty %}
+                    <div class="saved-zones" style="margin-top: 0; margin-bottom: 24px;">
+                        <ul>
+                            {% for zone in project.zones %}
+                                <li>
+                                    <span>
+                                        <a href="{{ path('app_project_measurements', {id: project.id, zone: zone.id}) }}"><strong>{{ zone.name }}</strong></a>
+                                        {% if zone.isExterior %}<small>{{ 'Extérieur'|trans }}</small>{% endif %}
+                                        <small>{{ zone.measurements|length }} {{ (zone.measurements|length == 1 ? 'cote' : 'cotes')|trans }}</small>
+                                    </span>
+                                    <form method="post" action="{{ path('app_project_zone_delete', {id: project.id, zoneId: zone.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette zone et ses cotes ?'|trans }}');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_zone_' ~ zone.id) }}">
+                                        <button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <p class="zone-empty" style="margin-bottom: 20px;">{{ 'Aucune zone ajoutée. Commencez par créer une zone (ex. Salon, Façade, Salle de bain).'|trans }}</p>
+                {% endif %}
+
+                <h3 style="margin-bottom: 12px;">{{ 'Ajouter une zone'|trans }}</h3>
+                {{ form_start(zoneForm) }}
+                    {{ component('form_field', { field: zoneForm.name }) }}
+                    <div class="form-field checkbox-field">
+                        {{ form_widget(zoneForm.isExterior, { attr: { class: 'zone-checkbox' } }) }}
+                        {{ form_label(zoneForm.isExterior) }}
+                    </div>
+                    <div class="zone-form-actions">
+                        <button class="button-primary zone-submit" type="submit">{{ 'Ajouter la zone'|trans }}</button>
+                    </div>
+                {{ form_end(zoneForm) }}
+            </section>
+        </div>
+
+        {# Onglet 2 : Devis #}
+        <div class="project-tab-panel" data-tab-panel="quotes">
+            <section class="form-card project-quotes" style="margin-top: 0;">
+                <div class="card-heading">
+                    <div>
+                        <p class="eyebrow">{{ 'Étape 2 · Chiffrage'|trans }}</p>
+                        <h2>{{ 'Devis'|trans }}</h2>
+                    </div>
+                    <form method="post" action="{{ path('app_quote_new', {id: project.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('create_quote_' ~ project.id) }}">
+                        <button class="button-primary" type="submit">{{ 'Créer un devis'|trans }}</button>
+                    </form>
                 </div>
-                <div class="zone-form-actions">
-                    <button class="button-primary zone-submit" type="submit">{{ 'Ajouter la zone'|trans }}</button>
+                {% if quotes is empty %}
+                    <p>{{ 'Aucun devis pour ce chantier.'|trans }}</p>
+                {% else %}
+                    <ul class="project-quote-list">
+                        {% for quote in quotes %}
+                            <li>
+                                <a href="{{ path('app_quote_show', {id: quote.id}) }}">
+                                    <strong>{{ quote.reference }}</strong>
+                                    <span>{{ (quote.status == 'sent' ? 'Envoyé' : 'Brouillon')|trans }}</span>
+                                    <span>{{ quote.totalTtc|localized_currency(app.request.locale) }} {{ 'TTC'|trans }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+        </div>
+
+        {# Onglet 3 : Photos #}
+        <div class="project-tab-panel" data-tab-panel="photos">
+            <section class="form-card photo-card">
+                <div class="card-heading">
+                    <div>
+                        <p class="eyebrow">{{ 'Souvenirs du chantier'|trans }}</p>
+                        <h2>{{ 'Photos du chantier'|trans }}</h2>
+                    </div>
                 </div>
-            {{ form_end(zoneForm) }}
-            {% if project.zones is not empty %}
-                <div class="saved-zones">
-                    <h3>{{ 'Zones enregistrées'|trans }}</h3>
-                    <ul>{% for zone in project.zones %}<li><span><strong>{{ zone.name }}</strong>{% if zone.isExterior %}<small>{{ 'Extérieur'|trans }}</small>{% endif %}</span><form method="post" action="{{ path('app_project_zone_delete', {id: project.id, zoneId: zone.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette zone et ses cotes ?'|trans }}');"><input type="hidden" name="_token" value="{{ csrf_token('delete_zone_' ~ zone.id) }}"><button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button></form></li>{% endfor %}</ul>
-                </div>
-            {% endif %}
-        </section>
-        <section class="form-card photo-card">
-            <div class="card-heading">
-                <div><p class="eyebrow">{{ 'Souvenirs du chantier'|trans }}</p><h2>{{ 'Photos du chantier'|trans }}</h2></div>
-                <span class="card-heading-icon" aria-hidden="true">⌁</span>
-            </div>
-            {{ form_start(photoForm, {attr: {class: 'photo-upload-form'}}) }}
-                <div class="photo-upload-field">
-                    {{ form_label(photoForm.file) }}
-                    {{ form_widget(photoForm.file) }}
-                    <small>{{ 'JPG, PNG ou WebP · 8 Mo maximum'|trans }}</small>
-                </div>
-                <button class="button-primary" type="submit">{{ 'Ajouter la photo'|trans }}</button>
-            {{ form_end(photoForm) }}
-            {% if project.photos is not empty %}
-                <div class="photo-gallery">{% for photo in project.photos %}<figure><img src="{{ photo.filePath }}" alt="{{ 'Photo du chantier'|trans }}"><figcaption>{{ 'Photo du chantier'|trans }}</figcaption></figure>{% endfor %}</div>
-            {% endif %}
-        </section>
-        </div></div>
+                {{ form_start(photoForm, {attr: {class: 'photo-upload-form'}}) }}
+                    <div class="photo-upload-field">
+                        {{ form_label(photoForm.file) }}
+                        {{ form_widget(photoForm.file) }}
+                        <small>{{ 'JPG, PNG ou WebP · 8 Mo maximum'|trans }}</small>
+                    </div>
+                    <button class="button-primary" type="submit">{{ 'Ajouter la photo'|trans }}</button>
+                {{ form_end(photoForm) }}
+                {% if project.photos is not empty %}
+                    <div class="photo-gallery">{% for photo in project.photos %}<figure><img src="{{ photo.filePath }}" alt="{{ 'Photo du chantier'|trans }}"><figcaption>{{ 'Photo du chantier'|trans }}</figcaption></figure>{% endfor %}</div>
+                {% endif %}
+            </section>
+        </div>
     </div></main>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tabs = document.querySelectorAll('.project-tab');
+    const panels = document.querySelectorAll('.project-tab-panel');
+    if (!tabs.length) return;
+
+    function activate(tabName) {
+        tabs.forEach(t => {
+            const active = t.dataset.tab === tabName;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach(p => {
+            p.classList.toggle('is-active', p.dataset.tabPanel === tabName);
+        });
+    }
+
+    const hash = window.location.hash.replace('#', '');
+    if (['zones', 'quotes', 'photos'].includes(hash)) {
+        activate(hash);
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            activate(tab.dataset.tab);
+            history.replaceState(null, '', '#' + tab.dataset.tab);
+        });
+    });
+});
+</script>
 {% endblock %}

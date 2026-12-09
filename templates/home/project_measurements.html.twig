@@ -15,23 +15,18 @@
                 <span>{{ 'Organisez les cotes par zone (intérieure ou extérieure). Les dimensions demandées s’adaptent automatiquement au type d’ouvrage (terrasse, mur, plafond, linéaire).'|trans }} {{ 'La main-d’œuvre est ajustée selon l’état du support.'|trans }}</span>
             </div>
 
-            <div class="measurements-layout">
-                <aside class="zone-panel">
-                    <div class="zone-panel-header">
-                        <strong>{{ 'ZONES'|trans }}</strong>
-                        <a class="zone-add-trigger" href="{{ path('app_project_show', {id: project.id}) }}#zone-form">{{ '＋ Ajouter'|trans }}</a>
-                    </div>
-                    {% for zone in zones %}
-                        <a class="zone-item {{ selectedZone and zone.id == selectedZone.id ? 'is-selected' : '' }}" href="{{ path('app_project_measurements', {id: project.id, zone: zone.id}) }}">
-                            <span>{{ zone.name }}</span>
-                            <small>{{ zone.measurements|length }}</small>
-                        </a>
-                    {% else %}
-                        <p class="zone-empty">{{ 'Aucune zone saisie.'|trans }}</p>
-                    {% endfor %}
-                </aside>
+            <nav class="project-tabs" aria-label="{{ 'Zones du chantier'|trans }}">
+                {% for zone in zones %}
+                    <a class="project-tab {{ selectedZone and zone.id == selectedZone.id ? 'is-active' : '' }}" href="{{ path('app_project_measurements', {id: project.id, zone: zone.id}) }}">
+                        {{ zone.name }} <span class="project-tab-count">{{ zone.measurements|length }}</span>
+                    </a>
+                {% else %}
+                    <span class="zone-empty">{{ 'Aucune zone saisie.'|trans }}</span>
+                {% endfor %}
+                <a class="project-tab" href="{{ path('app_project_show', {id: project.id}) }}#zones">{{ '＋ Ajouter une zone'|trans }}</a>
+            </nav>
 
-                <div class="measurement-content">
+            <div class="measurement-content">
                     {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
                     {% for message in app.flashes('error') %}<p class="form-errors">{{ message|trans }}</p>{% endfor %}
 
@@ -154,7 +149,6 @@
                         <section class="measurement-card measurement-empty"><p>{{ 'Aucune zone saisie'|trans }}</p><a class="button-primary" href="{{ path('app_project_show', {id: project.id}) }}#zone-form">{{ 'Ajouter une zone'|trans }}</a></section>
                     {% endif %}
                 </div>
-            </div>
         </div>
     </main>
 </div>

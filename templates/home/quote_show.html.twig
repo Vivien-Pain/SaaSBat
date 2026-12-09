@@ -18,8 +18,10 @@
         <section class="form-card">
             <div class="card-heading">
                 <div><p class="eyebrow">{{ 'Récapitulatif'|trans }}</p><h2>{{ 'Lignes du devis'|trans }}</h2></div>
-                <a class="button-secondary" href="{{ path('app_quote_pdf', {id: quote.id}) }}">{{ 'Télécharger le PDF'|trans }}</a>
-                <a class="button-secondary" href="{{ path('app_quote_purchase_order', {id: quote.id}) }}">{{ 'Bon de commande'|trans }}</a>
+                <div class="page-header-actions">
+                    <a class="button-secondary" href="{{ path('app_quote_pdf', {id: quote.id}) }}">{{ 'Télécharger le PDF'|trans }}</a>
+                    <a class="button-secondary" href="{{ path('app_quote_purchase_order', {id: quote.id}) }}">{{ 'Bon de commande'|trans }}</a>
+                </div>
             </div>
             {% if quote.quoteLines is empty %}
                 <p>{{ 'Ajoutez une cote surfacique et un kit pour chiffrer ce devis.'|trans }}</p>
