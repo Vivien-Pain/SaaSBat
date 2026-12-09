@@ -15,6 +15,7 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Range;
 
@@ -55,6 +56,9 @@ final class QuoteLineType extends AbstractType
                 'label' => 'Libellé du devis',
                 'required' => false,
                 'empty_data' => '',
+                'constraints' => [
+                    new Length(max: 255, maxMessage: 'Le libellé ne peut pas dépasser {{ limit }} caractères.'),
+                ],
             ])
             ->add('vatRate', NumberType::class, [
                 'label' => 'Taux de TVA (%)',

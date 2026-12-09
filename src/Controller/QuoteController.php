@@ -11,6 +11,7 @@ use App\Entity\QuoteLine;
 use App\Form\QuoteLineType;
 use App\Security\Voter\ProjectVoter;
 use App\Security\Voter\QuoteVoter;
+use App\Service\QuoteMaterialAggregator;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -21,6 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\UnicodeString;
 
 #[IsGranted('ROLE_USER')]
 final class QuoteController extends AbstractController
@@ -89,6 +91,12 @@ final class QuoteController extends AbstractController
                 throw $this->createAccessDeniedException();
             }
 
+            if (!$kit->hasValidMaterialOwnership()) {
+                $this->addFlash('error', 'Ce kit contient un matériau qui n’appartient pas à votre catalogue. Corrigez sa composition avant de l’ajouter au devis.');
+
+                return $this->renderQuote($quote, $form->createView(), $hourlyRate, Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
             $calculation = $kit->calculateForMeasurement($measurement, $hourlyRate);
             $totalHt = $calculation['total']
                 ?? throw new \LogicException('A configured hourly rate must produce a quote total.');
@@ -103,6 +111,7 @@ final class QuoteController extends AbstractController
             if ('' === $label) {
                 $label = sprintf('%s — %s', $measurement->getName(), $kit->getName());
             }
+            $label = (new UnicodeString($label))->slice(0, 255)->toString();
 
             $materialsSnapshot = array_map(
                 static fn (array $item): array => [
@@ -166,6 +175,31 @@ final class QuoteController extends AbstractController
         $entityManager->flush();
 
         return $this->redirectToRoute('app_quote_show', ['id' => $quote->getId()]);
+    }
+
+    #[Route('/devis/{id}/supprimer', name: 'app_quote_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(QuoteVoter::EDIT, subject: 'quote')]
+    public function delete(Quote $quote, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $project = $quote->getProject() ?? throw $this->createNotFoundException();
+        $this->denyAccessUnlessGranted(ProjectVoter::EDIT, $project);
+
+        if (!$this->isCsrfTokenValid('delete_quote_'.$quote->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$quote->isDraft()) {
+            $this->addFlash('error', 'Un devis envoyé ne peut pas être supprimé.');
+
+            return $this->redirectToRoute('app_quote_show', ['id' => $quote->getId()]);
+        }
+
+        $projectId = $project->getId();
+        $entityManager->remove($quote);
+        $entityManager->flush();
+        $this->addFlash('success', 'Le devis a bien été supprimé.');
+
+        return $this->redirectToRoute('app_project_show', ['id' => $projectId]);
     }
 
     #[Route('/devis/{id}/envoyer', name: 'app_quote_mark_sent', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -232,7 +266,7 @@ final class QuoteController extends AbstractController
 
     #[Route('/devis/{id}/bon-de-commande', name: 'app_quote_purchase_order', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted(QuoteVoter::VIEW, subject: 'quote')]
-    public function purchaseOrder(Quote $quote): Response
+    public function purchaseOrder(Quote $quote, QuoteMaterialAggregator $materialAggregator): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
         $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
@@ -247,13 +281,13 @@ final class QuoteController extends AbstractController
             'project' => $project,
             'client' => $project->getClient(),
             'company' => $project->getClient()?->getCompany(),
-            'materials' => $this->aggregateMaterials($quote),
+            'materials' => $materialAggregator->aggregate($quote),
         ]);
     }
 
     #[Route('/devis/{id}/bon-de-commande/pdf', name: 'app_quote_purchase_order_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted(QuoteVoter::VIEW, subject: 'quote')]
-    public function purchaseOrderPdf(Quote $quote): Response
+    public function purchaseOrderPdf(Quote $quote, QuoteMaterialAggregator $materialAggregator): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
         $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
@@ -268,7 +302,7 @@ final class QuoteController extends AbstractController
             'project' => $project,
             'client' => $project->getClient(),
             'company' => $project->getClient()?->getCompany(),
-            'materials' => $this->aggregateMaterials($quote),
+            'materials' => $materialAggregator->aggregate($quote),
         ]);
 
         $options = new Options();
@@ -291,7 +325,7 @@ final class QuoteController extends AbstractController
 
     #[Route('/devis/{id}/bon-de-commande/csv', name: 'app_quote_purchase_order_csv', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted(QuoteVoter::VIEW, subject: 'quote')]
-    public function purchaseOrderCsv(Quote $quote): Response
+    public function purchaseOrderCsv(Quote $quote, QuoteMaterialAggregator $materialAggregator): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
         $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
@@ -301,14 +335,14 @@ final class QuoteController extends AbstractController
             return $this->redirectToRoute('app_quote_show', ['id' => $quote->getId()]);
         }
 
-        $materials = $this->aggregateMaterials($quote);
+        $materials = $materialAggregator->aggregate($quote);
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, ['Matériau', 'Quantité', 'Unité', 'Prix unitaire HT', 'Total HT'], ';');
         foreach ($materials as $item) {
             fputcsv($handle, [
-                $item['name'],
+                $this->neutralizeSpreadsheetFormula($item['name']),
                 number_format($item['quantity'], 2, ',', ''),
-                $item['unit'],
+                $this->neutralizeSpreadsheetFormula($item['unit']),
                 number_format($item['unit_price'], 2, ',', ''),
                 number_format($item['total'], 2, ',', ''),
             ], ';');
@@ -326,35 +360,9 @@ final class QuoteController extends AbstractController
         ]);
     }
 
-    /**
-     * @return list<array{name: string, unit: string, quantity: float, unit_price: float, total: float}>
-     */
-    private function aggregateMaterials(Quote $quote): array
+    private function neutralizeSpreadsheetFormula(string $value): string
     {
-        $aggregated = [];
-
-        foreach ($quote->getQuoteLines() as $line) {
-            foreach ($line->getMaterialsSnapshot() as $item) {
-                $name = (string) ($item['name'] ?? '');
-                $unit = (string) ($item['unit'] ?? '');
-                $key = $name.'|'.$unit;
-
-                if (!isset($aggregated[$key])) {
-                    $aggregated[$key] = [
-                        'name' => $name,
-                        'unit' => $unit,
-                        'quantity' => 0.0,
-                        'unit_price' => (float) ($item['unit_price'] ?? 0.0),
-                        'total' => 0.0,
-                    ];
-                }
-
-                $aggregated[$key]['quantity'] += (float) ($item['quantity'] ?? 0.0);
-                $aggregated[$key]['total'] += (float) ($item['total'] ?? 0.0);
-            }
-        }
-
-        return array_values($aggregated);
+        return 1 === preg_match('/^[\x00-\x20]*[=+\-@]/', $value) ? "'".$value : $value;
     }
 
     private function renderQuote(

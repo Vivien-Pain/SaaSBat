@@ -115,6 +115,78 @@ final class QuoteWorkflowTest extends AbstractWebTestCase
         self::assertSelectorTextContains('body', 'Complétez la raison sociale, le SIRET et l’adresse');
     }
 
+    public function testMeasurementAndZoneUsedByAQuoteCannotBeDeleted(): void
+    {
+        [, $user, $project, $measurement, $kit] = $this->createQuoteContext();
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', sprintf('/chantiers/%d', $project->getId()));
+        $this->client->submitForm('Créer un devis');
+        $this->client->followRedirect();
+        $quote = $this->entityManager->getRepository(Quote::class)->findOneBy(['project' => $project]);
+        self::assertInstanceOf(Quote::class, $quote);
+
+        $this->client->submitForm('Ajouter la ligne', [
+            'quote_line[measurement]' => (string) $measurement->getId(),
+            'quote_line[kit]' => (string) $kit->getId(),
+            'quote_line[vatRate]' => '20',
+        ]);
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+
+        $measurementId = $measurement->getId();
+        $zone = $measurement->getZone();
+        self::assertInstanceOf(Zone::class, $zone);
+        $zoneId = $zone->getId();
+
+        $this->client->request('GET', sprintf('/chantiers/%d/cotes', $project->getId()));
+        $measurementForm = $this->client->getCrawler()
+            ->filter(sprintf('form[action="/chantiers/%d/cotes/%d/supprimer"]', $project->getId(), $measurementId))
+            ->form();
+        $this->client->submit($measurementForm);
+        $this->client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.form-errors', 'Cette cote est utilisée dans un devis');
+        self::assertNotNull($this->entityManager->getRepository(Measurement::class)->find($measurementId));
+
+        $this->client->request('GET', sprintf('/chantiers/%d', $project->getId()));
+        $zoneForm = $this->client->getCrawler()
+            ->filter(sprintf('form[action="/chantiers/%d/zones/%d/supprimer"]', $project->getId(), $zoneId))
+            ->form();
+        $this->client->submit($zoneForm);
+        $this->client->followRedirect();
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.form-errors', 'Cette zone contient une cote utilisée dans un devis');
+        self::assertNotNull($this->entityManager->getRepository(Zone::class)->find($zoneId));
+    }
+
+    public function testPurchaseOrderCsvNeutralizesFormulaCells(): void
+    {
+        [, $user, $project, $measurement, $kit, $material] = $this->createQuoteContext();
+        $material->setName('=HYPERLINK("https://example.test","open")');
+        $this->entityManager->flush();
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', sprintf('/chantiers/%d', $project->getId()));
+        $this->client->submitForm('Créer un devis');
+        $this->client->followRedirect();
+        $quote = $this->entityManager->getRepository(Quote::class)->findOneBy(['project' => $project]);
+        self::assertInstanceOf(Quote::class, $quote);
+
+        $this->client->submitForm('Ajouter la ligne', [
+            'quote_line[measurement]' => (string) $measurement->getId(),
+            'quote_line[kit]' => (string) $kit->getId(),
+            'quote_line[vatRate]' => '20',
+        ]);
+        $this->client->followRedirect();
+        $this->client->request('GET', sprintf('/devis/%d/bon-de-commande/csv', $quote->getId()));
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString("'=HYPERLINK", (string) $this->client->getResponse()->getContent());
+    }
+
     public function testQuoteLineFormExcludesLinearMeasurementsAndRejectsForeignKits(): void
     {
         [$company, $user, $project, $measurement] = $this->createQuoteContext();

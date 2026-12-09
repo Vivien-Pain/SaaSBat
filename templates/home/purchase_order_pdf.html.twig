@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
     <style>
@@ -13,23 +13,23 @@
     </style>
 </head>
 <body>
-    <h1>Bon de commande — {{ quote.reference }}</h1>
+    <h1>{{ 'Bon de commande'|trans }} — {{ quote.reference }}</h1>
     <div class="meta">
         {% if company %}
-            <strong>{{ company.name }}</strong> (SIRET : {{ company.siret }}) — {{ company.address }}<br>
+            <strong>{{ company.name }}</strong> ({{ 'SIRET'|trans }} : {{ company.siret }}) — {{ company.address }}<br>
         {% endif %}
-        Chantier : {{ project.name }}
-        {% if client %} · Client : {{ client.fullName }}{% endif %}
+        {{ 'Chantier'|trans }} : {{ project.name }}
+        {% if client %} · {{ 'Client'|trans }} : {{ client.fullName }}{% endif %}
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>Matériau</th>
-                <th class="num">Quantité</th>
-                <th>Unité</th>
-                <th class="num">Prix unitaire HT</th>
-                <th class="num">Total HT</th>
+                <th>{{ 'Matériau'|trans }}</th>
+                <th class="num">{{ 'Quantité'|trans }}</th>
+                <th>{{ 'Unité'|trans }}</th>
+                <th class="num">{{ 'Prix unitaire HT'|trans }}</th>
+                <th class="num">{{ 'Total HT'|trans }}</th>
             </tr>
         </thead>
         <tbody>
@@ -47,7 +47,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="4" class="num">Total matériaux HT</th>
+                <th colspan="4" class="num">{{ 'Total matériaux HT'|trans }}</th>
                 <th class="num">{{ totalMaterials|number_format(2, ',', ' ') }} €</th>
             </tr>
         </tfoot>

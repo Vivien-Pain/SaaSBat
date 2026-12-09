@@ -499,6 +499,7 @@ final class ProjectAndMeasurementTest extends AbstractWebTestCase
             $photosDirectory = (string) $this->client->getContainer()->getParameter('photos_directory');
             $storedPhoto = rtrim($photosDirectory, '/').'/'.basename((string) $photo->getFilePath());
             self::assertFileExists($storedPhoto);
+            self::assertNotSame($imageContents, file_get_contents($storedPhoto));
         } finally {
             if (null !== $storedPhoto && is_file($storedPhoto) && !unlink($storedPhoto)) {
                 throw new \RuntimeException(sprintf('Unable to remove test upload "%s".', $storedPhoto));

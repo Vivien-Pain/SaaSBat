@@ -1,14 +1,14 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ 'Nouveau chantier - SpeedBat'|trans }}{% endblock %}
+{% block title %}{{ (isEdit ? 'Modifier le chantier - SpeedBat' : 'Nouveau chantier - SpeedBat')|trans }}{% endblock %}
 {% block body %}
 <div class="app-shell">{{ component('Sidebar') }}<main class="form-page"><div class="form-container">
-    <a class="back-link" href="{{ path('app_projects') }}">{{ '← Retour aux chantiers'|trans }}</a>
-    <div class="form-heading"><p class="eyebrow">{{ 'Nouveau dossier'|trans }}</p><h1>{{ 'Créer un chantier'|trans }}</h1><p>{{ 'Commence par choisir le client et donner un nom au chantier.'|trans }}</p></div>
+    <a class="back-link" href="{{ isEdit ? path('app_project_show', {id: project.id}) : path('app_projects') }}">{{ '← Retour aux chantiers'|trans }}</a>
+    <div class="form-heading"><p class="eyebrow">{{ (isEdit ? 'Modifier le dossier' : 'Nouveau dossier')|trans }}</p><h1>{{ (isEdit ? 'Modifier un chantier' : 'Créer un chantier')|trans }}</h1><p>{{ 'Commence par choisir le client et donner un nom au chantier.'|trans }}</p></div>
     {{ form_errors(form, {'attr': {'class': 'form-errors'}}) }}
     {{ form_start(form, {'attr': {'class': 'form-card'}}) }}
         {{ component('form_field', { field: form.name }) }}{{ component('form_field', { field: form.client }) }}
-        <div class="form-actions"><a class="button-secondary" href="{{ path('app_projects') }}">{{ 'Annuler'|trans }}</a><button class="button-primary" type="submit">{{ 'Créer le chantier'|trans }}</button></div>
+        <div class="form-actions"><a class="button-secondary" href="{{ isEdit ? path('app_project_show', {id: project.id}) : path('app_projects') }}">{{ 'Annuler'|trans }}</a><button class="button-primary" type="submit">{{ (isEdit ? 'Enregistrer' : 'Créer le chantier')|trans }}</button></div>
     {{ form_end(form) }}
-    <p class="auth-footer-link">{{ 'Pas encore de client ?'|trans }} <a href="{{ path('app_client_new') }}">{{ 'Ajouter un client'|trans }}</a></p>
+    {% if not isEdit %}<p class="auth-footer-link">{{ 'Pas encore de client ?'|trans }} <a href="{{ path('app_client_new') }}">{{ 'Ajouter un client'|trans }}</a></p>{% endif %}
 </div></main></div>
 {% endblock %}

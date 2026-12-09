@@ -6,6 +6,7 @@ use App\Controller\Trait\UserContextTrait;
 use App\Entity\Kit;
 use App\Entity\KitMaterial;
 use App\Entity\Material;
+use App\Entity\QuoteLine;
 use App\Form\KitMaterialType;
 use App\Form\KitType;
 use App\Form\MaterialType;
@@ -61,7 +62,15 @@ final class KitController extends AbstractController
         $unitSystem = $user->getUnitSystem();
         $hourlyRate = $user->getCompany()?->getHourlyRate();
         $kitCosts = [];
+        $invalidKits = [];
         foreach ($kits as $kit) {
+            if (!$kit->hasValidMaterialOwnership()) {
+                $kitCosts[$kit->getId()] = null;
+                $invalidKits[] = $kit->getName();
+
+                continue;
+            }
+
             $materialsCost = UnitCatalog::convertUnitPrice(
                 $kit->getMaterialCostPerArea(),
                 'area',
@@ -88,6 +97,7 @@ final class KitController extends AbstractController
             'kits' => $kits,
             'kitMaterials' => $kitMaterials,
             'kitCosts' => $kitCosts,
+            'invalidKits' => $invalidKits,
             'materials' => $materials,
             'user' => $user,
             'search' => $search,
@@ -120,6 +130,49 @@ final class KitController extends AbstractController
             'formIntro' => 'Définissez le nom et le temps de pose de votre kit.',
             'submitLabel' => 'Créer le kit',
         ]);
+    }
+
+    #[Route('/kits/{id}/modifier', name: 'app_kit_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(KitVoter::EDIT, subject: 'kit')]
+    public function edit(Kit $kit, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(KitType::class, $kit);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+            $this->addFlash('success', 'Le kit a bien été modifié.');
+
+            return $this->redirectToRoute('app_kits');
+        }
+
+        return $this->render('kit/form.html.twig', [
+            'form' => $form,
+            'formTitle' => 'Modifier un kit',
+            'formIntro' => 'Mettez à jour le nom et le temps de pose de votre kit.',
+            'submitLabel' => 'Enregistrer',
+        ]);
+    }
+
+    #[Route('/kits/{id}/supprimer', name: 'app_kit_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(KitVoter::EDIT, subject: 'kit')]
+    public function delete(Kit $kit, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isCsrfTokenValid('delete_kit_'.$kit->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (null !== $entityManager->getRepository(QuoteLine::class)->findOneBy(['kit' => $kit])) {
+            $this->addFlash('error', 'Ce kit est utilisé dans un devis et ne peut pas être supprimé.');
+
+            return $this->redirectToRoute('app_kits');
+        }
+
+        $entityManager->remove($kit);
+        $entityManager->flush();
+        $this->addFlash('success', 'Le kit a bien été supprimé.');
+
+        return $this->redirectToRoute('app_kits');
     }
 
     #[Route('/kits/materiaux/nouveau', name: 'app_kit_material_new', methods: ['GET', 'POST'])]
@@ -170,6 +223,27 @@ final class KitController extends AbstractController
             'formIntro' => 'Mettez à jour les informations et le tarif de ce matériau.',
             'submitLabel' => 'Enregistrer',
         ]);
+    }
+
+    #[Route('/kits/materiaux/{id}/supprimer', name: 'app_kit_material_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(MaterialVoter::EDIT, subject: 'material')]
+    public function deleteMaterial(Material $material, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isCsrfTokenValid('delete_material_'.$material->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$material->getKitMaterials()->isEmpty()) {
+            $this->addFlash('error', 'Ce matériau est utilisé dans un kit et ne peut pas être supprimé.');
+
+            return $this->redirectToRoute('app_kits');
+        }
+
+        $entityManager->remove($material);
+        $entityManager->flush();
+        $this->addFlash('success', 'Le matériau a bien été supprimé.');
+
+        return $this->redirectToRoute('app_kits');
     }
 
     #[Route('/kits/{id}/composition/nouveau', name: 'app_kit_composition_new', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]

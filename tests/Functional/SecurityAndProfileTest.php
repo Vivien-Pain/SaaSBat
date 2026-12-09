@@ -5,9 +5,25 @@ namespace App\Tests\Functional;
 use App\Entity\Company;
 use App\Entity\User;
 use App\Tests\AbstractWebTestCase;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class SecurityAndProfileTest extends AbstractWebTestCase
 {
+    public function testDuplicateUserEmailsFailValidationBeforePersistence(): void
+    {
+        [, $user] = $this->createArtisan('duplicate@example.test', 'Entreprise existante', 'Artisan existant');
+        $duplicate = (new User())
+            ->setEmail((string) $user->getEmail())
+            ->setPassword('unused-password')
+            ->setName('Autre utilisateur');
+        $validator = $this->client->getContainer()->get(ValidatorInterface::class);
+
+        $violations = $validator->validate($duplicate);
+
+        self::assertCount(1, $violations);
+        self::assertSame('email', $violations[0]->getPropertyPath());
+    }
+
     public function testAnonymousVisitorsMustAuthenticateForPrivatePages(): void
     {
         foreach (['/chantiers', '/clients', '/kits', '/profil'] as $path) {

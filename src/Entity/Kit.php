@@ -82,6 +82,23 @@ class Kit
         return $this->calculateForArea(1.0, null)['material_total'];
     }
 
+    public function hasValidMaterialOwnership(): bool
+    {
+        $user = $this->user;
+        if (null === $user) {
+            return false;
+        }
+
+        foreach ($this->kitMaterials as $kitMaterial) {
+            $material = $kitMaterial->getMaterial();
+            if (null === $material || $user !== $material->getUser()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function getLaborCostPerArea(float $hourlyRate): float
     {
         return $this->calculateForArea(1.0, $hourlyRate)['labor_total']

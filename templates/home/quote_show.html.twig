@@ -89,6 +89,10 @@
                     <button class="button-secondary" type="submit">{{ 'Marquer comme envoyé'|trans }}</button>
                 </form>
             {% endif %}
+            <form method="post" action="{{ path('app_quote_delete', {id: quote.id}) }}" onsubmit="return confirm('{{ 'Supprimer ce devis ?'|trans }}');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_quote_' ~ quote.id) }}">
+                <button class="button-link-danger" type="submit">{{ 'Supprimer le devis'|trans }}</button>
+            </form>
         {% endif %}
     </div></main>
 </div>

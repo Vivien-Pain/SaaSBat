@@ -133,25 +133,23 @@ Depuis la racine du dépôt :
 ```bash
 git clone https://github.com/Vivien-Pain/SaaSBat.git
 cd SaaSBat
+cp .env.example .env
+# Remplacer les valeurs factices par des secrets forts et synchroniser le
+# mot de passe MYSQL_PASSWORD avec celui de DATABASE_URL. Encoder dans l'URL
+# tout caractère spécial du mot de passe.
 docker compose up -d --build
 ```
+
+Générer un secret applicatif avec `openssl rand -hex 32`. Ne jamais réutiliser
+les identifiants d'exemple ni committer le fichier `.env`.
 
 Les services exposent par défaut :
 
 | Service | Adresse | Utilité |
 | --- | --- | --- |
-| Application | http://127.0.0.1:80 | Interface SaaSBat |
-| MySQL | `localhost:3306` | Base de données |
-| phpMyAdmin | http://127.0.0.1:8080 | Administration de la base |
-
-Les identifiants de développement définis dans Docker sont :
-
-```text
-Base : app
-Utilisateur : app
-Mot de passe : root
-Root MySQL : root
-```
+| Application | http://127.0.0.1:8000 | Interface SaaSBat |
+| MySQL | Réseau Docker uniquement | Base de données |
+| phpMyAdmin | http://127.0.0.1:8080 | Administration locale de la base |
 
 Le conteneur attend la disponibilité de la base puis exécute les migrations
 Doctrine au démarrage.
@@ -183,12 +181,12 @@ docker compose down -v
    composer install
    ```
 
-3. Configurer la connexion à la base dans `.env.local` :
+3. Configurer les secrets et la connexion à la base dans `.env.local` :
 
    ```dotenv
    APP_ENV=dev
-   APP_SECRET=change-me
-   DATABASE_URL="mysql://app:root@127.0.0.1:3306/app?serverVersion=8.0&charset=utf8mb4"
+   APP_SECRET=<secret généré avec openssl rand -hex 32>
+   DATABASE_URL="mysql://app:<mot-de-passe>@127.0.0.1:3306/app?serverVersion=8.0&charset=utf8mb4"
    ```
 
 4. Créer la base et exécuter les migrations :

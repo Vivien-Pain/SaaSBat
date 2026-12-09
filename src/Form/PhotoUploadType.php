@@ -19,6 +19,8 @@ class PhotoUploadType extends AbstractType
                 new NotBlank(message: 'Sélectionnez une photo.'),
                 new Image(
                     maxSize: '8M',
+                    maxWidth: 6000,
+                    maxHeight: 6000,
                     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
                     mimeTypesMessage: 'La photo doit être au format JPG, PNG ou WebP.',
                 ),

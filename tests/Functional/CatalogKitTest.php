@@ -8,6 +8,7 @@ use App\Entity\Material;
 use App\Entity\Measurement;
 use App\Entity\User;
 use App\Tests\AbstractWebTestCase;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class CatalogKitTest extends AbstractWebTestCase
 {
@@ -242,5 +243,43 @@ final class CatalogKitTest extends AbstractWebTestCase
         self::assertSelectorTextContains('.kit-card', 'Kit privé B');
         self::assertSelectorTextContains('.kit-material-list', 'Matériau privé B');
         self::assertSelectorTextNotContains('.kit-card', 'Kit A');
+    }
+
+    public function testKitMaterialCannotReferenceAnotherArtisansMaterial(): void
+    {
+        [, $kitOwner] = $this->createArtisan(
+            'kit-owner@example.test',
+            'Entreprise Kit',
+            'Artisan Kit',
+            siret: '11111111111111',
+        );
+        [, $materialOwner] = $this->createArtisan(
+            'material-owner@example.test',
+            'Entreprise Matériau',
+            'Artisan Matériau',
+            siret: '22222222222222',
+        );
+
+        $kit = (new Kit())
+            ->setName('Kit privé')
+            ->setLaborTime(0.5)
+            ->setUser($kitOwner);
+        $material = (new Material())
+            ->setName('Matériau privé')
+            ->setUnit('kg')
+            ->setUnitPrice('2.5')
+            ->setUser($materialOwner);
+        $kitMaterial = (new KitMaterial())
+            ->setMaterial($material)
+            ->setQuantity(1.0);
+        $kit->addKitMaterial($kitMaterial);
+        $this->persistAndFlush($kit, $material, $kitMaterial);
+
+        self::assertFalse($kit->hasValidMaterialOwnership());
+        $validator = $this->client->getContainer()->get(ValidatorInterface::class);
+        $violations = $validator->validate($kitMaterial);
+
+        self::assertCount(1, $violations);
+        self::assertSame('material', $violations[0]->getPropertyPath());
     }
 }

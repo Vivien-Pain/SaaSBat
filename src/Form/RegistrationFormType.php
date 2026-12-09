@@ -5,9 +5,11 @@ namespace App\Form;
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -23,8 +25,13 @@ class RegistrationFormType extends AbstractType
                     new NotBlank(message: 'Veuillez entrer votre nom'),
                 ],
             ])
-            ->add('email', null, [
+            ->add('email', EmailType::class, [
                 'label' => 'Adresse email',
+                'constraints' => [
+                    new NotBlank(message: 'Veuillez entrer votre adresse email.'),
+                    new Email(message: 'Veuillez entrer une adresse email valide.'),
+                    new Length(max: 180, maxMessage: 'L’adresse email ne peut pas dépasser {{ limit }} caractères.'),
+                ],
             ])
             ->add('companyName', null, [
                 'mapped' => false,

@@ -6,6 +6,7 @@ use App\Repository\KitMaterialRepository;
 use App\Service\UnitCatalog;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: KitMaterialRepository::class)]
 class KitMaterial
@@ -32,6 +33,19 @@ class KitMaterial
         message: 'La quantité par m² ne peut pas dépasser 9999,9.',
     )]
     private ?float $quantity = null;
+
+    #[Assert\Callback]
+    public function validateMaterialOwnership(ExecutionContextInterface $context): void
+    {
+        $kitUserId = $this->kit?->getUser()?->getId();
+        $materialUserId = $this->material?->getUser()?->getId();
+
+        if (null !== $kitUserId && null !== $materialUserId && $kitUserId !== $materialUserId) {
+            $context->buildViolation('Un kit ne peut contenir que des matériaux de son propre artisan.')
+                ->atPath('material')
+                ->addViolation();
+        }
+    }
 
     public function getId(): ?int
     {

@@ -82,4 +82,25 @@ final class ClientController extends AbstractController
             'client' => $client,
         ]);
     }
+
+    #[Route('/clients/{id}/supprimer', name: 'app_client_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(ClientVoter::EDIT, subject: 'client')]
+    public function delete(Client $client, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        if (!$this->isCsrfTokenValid('delete_client_'.$client->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$client->getProjects()->isEmpty()) {
+            $this->addFlash('error', 'Ce client a des chantiers associés et ne peut pas être supprimé.');
+
+            return $this->redirectToRoute('app_clients');
+        }
+
+        $entityManager->remove($client);
+        $entityManager->flush();
+        $this->addFlash('success', 'Le client a bien été supprimé.');
+
+        return $this->redirectToRoute('app_clients');
+    }
 }

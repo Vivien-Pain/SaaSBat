@@ -13,6 +13,8 @@
             </div>
         </header>
         {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
+        {% for message in app.flashes('error') %}<p class="form-errors">{{ message|trans }}</p>{% endfor %}
+        {% for invalidKit in invalidKits %}<p class="form-errors">{{ 'Le kit %name% contient un matériau qui n’appartient pas à votre catalogue. Sa composition doit être corrigée dans l’administration.'|trans({'%name%': invalidKit}) }}</p>{% endfor %}
         <form class="list-filters" method="get" action="{{ path('app_kits') }}">
             <label class="list-filter-search" for="kit-search">
                 <span>{{ 'Rechercher un kit ou un matériau'|trans }}</span>
@@ -33,7 +35,13 @@
                             {% set unitSystem = app.user.unitSystem|default('metric') %}
                             {% set unitPrice = convert_unit_price(material.unitPrice, material.unit, 'metric', unitSystem) %}
                             <p class="card-text">{{ unitPrice|localized_currency(app.request.locale) }} / {{ unit_symbol(material.unit, unitSystem) }}</p>
-                            <div class="card-actions"><a class="button-secondary" href="{{ path('app_kit_material_edit', {id: material.id}) }}">{{ 'Modifier'|trans }}</a></div>
+                            <div class="card-actions">
+                                <a class="button-secondary" href="{{ path('app_kit_material_edit', {id: material.id}) }}">{{ 'Modifier'|trans }}</a>
+                                <form method="post" action="{{ path('app_kit_material_delete', {id: material.id}) }}" onsubmit="return confirm('{{ 'Supprimer ce matériau ?'|trans }}');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_material_' ~ material.id) }}">
+                                    <button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button>
+                                </form>
+                            </div>
                         </article>
                     {% endfor %}
                 </div>
@@ -67,6 +75,9 @@
                             {% set laborTimeHasDecimal = laborTime|round(1) != laborTime|round(0) %}
                             <strong>{{ laborTime|localized_number(app.request.locale, laborTimeHasDecimal ? 1 : 0) }} h/{{ unit_symbol('area', unitSystem) }}</strong>
                         </p>
+                        {% if kitCosts[kit.id] is null %}
+                            <p class="form-errors">{{ 'Estimation indisponible : la composition de ce kit contient un matériau qui n’appartient pas à votre catalogue.'|trans }}</p>
+                        {% else %}
                         <section class="kit-cost-estimate">
                             <h3>{{ 'Estimation par surface'|trans }}</h3>
                             <p class="kit-cost-materials">
@@ -86,6 +97,7 @@
                                 <p class="kit-cost-missing-rate">{{ 'Renseignez un taux horaire dans le profil pour inclure la main-d’œuvre.'|trans }}</p>
                             {% endif %}
                         </section>
+                        {% endif %}
                         <div class="kit-composition">
                             <h3>{{ (unitSystem == 'imperial' ? 'Composition par sq ft' : 'Composition par m²')|trans }}</h3>
                             {% if kitMaterials[kit.id] is empty %}
@@ -108,7 +120,14 @@
                                 </ul>
                             {% endif %}
                         </div>
-                        <a class="button-secondary" href="{{ path('app_kit_composition_new', {id: kit.id}) }}">{{ 'Ajouter un matériau au kit'|trans }}</a>
+                        <div class="card-actions">
+                            <a class="button-secondary" href="{{ path('app_kit_edit', {id: kit.id}) }}">{{ 'Modifier'|trans }}</a>
+                            <a class="button-secondary" href="{{ path('app_kit_composition_new', {id: kit.id}) }}">{{ 'Ajouter un matériau au kit'|trans }}</a>
+                            <form method="post" action="{{ path('app_kit_delete', {id: kit.id}) }}" onsubmit="return confirm('{{ 'Supprimer ce kit ?'|trans }}');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_kit_' ~ kit.id) }}">
+                                <button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button>
+                            </form>
+                        </div>
                     </article>
                 {% endfor %}
             </div>

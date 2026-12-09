@@ -11,8 +11,11 @@ use App\Form\PhotoUploadType;
 use App\Form\ProjectType;
 use App\Form\ZoneType;
 use App\Repository\ProjectRepository;
+use App\Repository\QuoteLineRepository;
 use App\Repository\QuoteRepository;
 use App\Security\Voter\ProjectVoter;
+use App\Service\PhotoSanitizationException;
+use App\Service\PhotoSanitizer;
 use App\Service\UnitCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -121,7 +124,57 @@ final class ProjectController extends AbstractController
             return $this->redirectToRoute('app_projects');
         }
 
-        return $this->render('home/project_new.html.twig', ['form' => $form]);
+        return $this->render('home/project_new.html.twig', ['form' => $form, 'isEdit' => false]);
+    }
+
+    #[Route('/chantiers/{id}/modifier', name: 'app_project_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
+    public function edit(Project $project, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $form = $this->createForm(ProjectType::class, $project, [
+            'company' => $this->currentUserWithCompany()->getCompany(),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+            $this->addFlash('success', 'Le chantier a bien été modifié.');
+
+            return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
+        }
+
+        return $this->render('home/project_new.html.twig', [
+            'form' => $form,
+            'isEdit' => true,
+            'project' => $project,
+        ]);
+    }
+
+    #[Route('/chantiers/{id}/supprimer', name: 'app_project_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
+    public function delete(Project $project, Request $request, EntityManagerInterface $entityManager, QuoteRepository $quoteRepository): Response
+    {
+        if (!$this->isCsrfTokenValid('delete_project_'.$project->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (null !== $quoteRepository->findOneBy(['project' => $project])) {
+            $this->addFlash('error', 'Ce chantier contient un devis et ne peut pas être supprimé.');
+
+            return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
+        }
+
+        if (!$project->getPhotos()->isEmpty()) {
+            $this->addFlash('error', 'Supprimez les photos du chantier avant de le supprimer.');
+
+            return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
+        }
+
+        $entityManager->remove($project);
+        $entityManager->flush();
+        $this->addFlash('success', 'Le chantier a bien été supprimé.');
+
+        return $this->redirectToRoute('app_projects');
     }
 
     #[Route('/chantiers/{id}/zones/nouvelle', name: 'app_project_zone_new', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -148,12 +201,23 @@ final class ProjectController extends AbstractController
 
     #[Route('/chantiers/{id}/zones/{zoneId}/supprimer', name: 'app_project_zone_delete', methods: ['POST'], requirements: ['id' => '\d+', 'zoneId' => '\d+'])]
     #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
-    public function deleteZone(Project $project, int $zoneId, Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function deleteZone(
+        Project $project,
+        int $zoneId,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        QuoteLineRepository $quoteLineRepository,
+    ): Response {
         $zone = $project->getZones()->filter(static fn ($item): bool => $item->getId() === $zoneId)->first();
 
         if (false === $zone || !$this->isCsrfTokenValid('delete_zone_'.$zoneId, (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException();
+        }
+
+        if ($quoteLineRepository->hasAnyForMeasurements($zone->getMeasurements())) {
+            $this->addFlash('error', 'Cette zone contient une cote utilisée dans un devis et ne peut pas être supprimée.');
+
+            return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
         }
 
         $entityManager->remove($zone);
@@ -264,8 +328,13 @@ final class ProjectController extends AbstractController
 
     #[Route('/chantiers/{id}/cotes/{measurementId}/supprimer', name: 'app_project_measurement_delete', methods: ['POST'], requirements: ['id' => '\d+', 'measurementId' => '\d+'])]
     #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
-    public function deleteMeasurement(Project $project, int $measurementId, Request $request, EntityManagerInterface $entityManager): Response
-    {
+    public function deleteMeasurement(
+        Project $project,
+        int $measurementId,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        QuoteLineRepository $quoteLineRepository,
+    ): Response {
         $measurement = null;
 
         foreach ($project->getZones() as $zone) {
@@ -280,6 +349,15 @@ final class ProjectController extends AbstractController
 
         if (!$measurement instanceof Measurement || !$this->isCsrfTokenValid('delete_measurement_'.$measurementId, (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException();
+        }
+
+        if ($quoteLineRepository->hasAnyForMeasurements([$measurement])) {
+            $this->addFlash('error', 'Cette cote est utilisée dans un devis et ne peut pas être supprimée.');
+
+            return $this->redirectToRoute('app_project_measurements', [
+                'id' => $project->getId(),
+                'zone' => $measurement->getZone()?->getId(),
+            ]);
         }
 
         $zoneId = $measurement->getZone()?->getId();
@@ -300,6 +378,7 @@ final class ProjectController extends AbstractController
         Request $request,
         EntityManagerInterface $entityManager,
         SluggerInterface $slugger,
+        PhotoSanitizer $photoSanitizer,
         string $photosDirectory,
     ): Response {
         $form = $this->createForm(PhotoUploadType::class, null, [
@@ -310,23 +389,32 @@ final class ProjectController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid() && null !== $file) {
             $safeName = $slugger->slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
-            $extension = $file->guessExtension() ?: 'jpg';
+            $mimeType = $file->getMimeType();
+            $extension = match ($mimeType) {
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                default => throw new \LogicException('The validated photo has an unsupported MIME type.'),
+            };
             $filename = sprintf('%s-%s.%s', $safeName, bin2hex(random_bytes(8)), $extension);
             $targetPath = rtrim($photosDirectory, '/').'/'.$filename;
 
             try {
-                $file->move($photosDirectory, $filename);
-                $photo = (new Photo())->setFilePath($filename);
-                $project->addPhoto($photo);
-                $entityManager->persist($photo);
-                $entityManager->flush();
-                $this->addFlash('success', 'La photo a bien été ajoutée.');
-            } catch (\Throwable $exception) {
+                $photoSanitizer->sanitize($file, $targetPath, $mimeType);
+            } catch (PhotoSanitizationException $exception) {
                 if (is_file($targetPath)) {
                     @unlink($targetPath);
                 }
                 $this->addFlash('error', 'La photo n’a pas pu être enregistrée.');
+
+                return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
             }
+
+            $photo = (new Photo())->setFilePath($filename);
+            $project->addPhoto($photo);
+            $entityManager->persist($photo);
+            $entityManager->flush();
+            $this->addFlash('success', 'La photo a bien été ajoutée.');
         } else {
             $this->addFlash('error', 'Sélectionnez une image valide (JPG, PNG ou WebP, 8 Mo maximum).');
         }

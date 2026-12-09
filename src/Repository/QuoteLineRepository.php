@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Measurement;
 use App\Entity\QuoteLine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -14,6 +15,24 @@ class QuoteLineRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, QuoteLine::class);
+    }
+
+    /**
+     * @param iterable<Measurement> $measurements
+     */
+    public function hasAnyForMeasurements(iterable $measurements): bool
+    {
+        $measurements = is_array($measurements) ? $measurements : iterator_to_array($measurements, false);
+        if ([] === $measurements) {
+            return false;
+        }
+
+        return 0 < (int) $this->createQueryBuilder('quoteLine')
+            ->select('COUNT(quoteLine.id)')
+            ->andWhere('quoteLine.measurement IN (:measurements)')
+            ->setParameter('measurements', $measurements)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     //    /**
