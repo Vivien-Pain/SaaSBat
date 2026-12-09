@@ -11,6 +11,8 @@ use App\Form\KitType;
 use App\Form\MaterialType;
 use App\Repository\KitRepository;
 use App\Repository\MaterialRepository;
+use App\Security\Voter\KitVoter;
+use App\Security\Voter\MaterialVoter;
 use App\Service\UnitCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -31,30 +33,8 @@ final class KitController extends AbstractController
         $user = $this->currentArtisan();
         $search = trim($request->query->getString('q'));
 
-        $materialsQuery = $materialRepository->createQueryBuilder('m')
-            ->andWhere('m.user = :user')
-            ->setParameter('user', $user)
-            ->orderBy('m.name', 'ASC');
-
-        $kitsQuery = $kitRepository->createQueryBuilder('k')
-            ->leftJoin('k.kitMaterials', 'km')
-            ->leftJoin('km.material', 'm')
-            ->addSelect('km', 'm')
-            ->distinct()
-            ->andWhere('k.user = :user')
-            ->setParameter('user', $user)
-            ->orderBy('k.name', 'ASC');
-
-        if ('' !== $search) {
-            $materialsQuery
-                ->andWhere('LOWER(m.name) LIKE LOWER(:search)')
-                ->setParameter('search', '%'.$search.'%');
-            $kitsQuery
-                ->andWhere('(LOWER(k.name) LIKE LOWER(:search) OR (m.user = :user AND LOWER(m.name) LIKE LOWER(:search)))')
-                ->setParameter('search', '%'.$search.'%');
-        }
-
-        $kits = $kitsQuery->getQuery()->getResult();
+        $materials = $materialRepository->findByUserAndSearch($user, $search);
+        $kits = $kitRepository->findByUserAndSearch($user, $search);
         $kitMaterials = [];
         foreach ($kits as $kit) {
             $kitMaterials[$kit->getId()] = $kit->getKitMaterials()->filter(
@@ -149,13 +129,9 @@ final class KitController extends AbstractController
     }
 
     #[Route('/kits/materiaux/{id}/modifier', name: 'app_kit_material_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(MaterialVoter::EDIT, subject: 'material')]
     public function editMaterial(Material $material, Request $request, EntityManagerInterface $entityManager): Response
     {
-        $user = $this->currentArtisan();
-        if ($material->getUser() !== $user) {
-            throw $this->createAccessDeniedException();
-        }
-
         $form = $this->createForm(MaterialType::class, $material, [
             'locale' => $request->getLocale(),
         ]);
@@ -177,12 +153,10 @@ final class KitController extends AbstractController
     }
 
     #[Route('/kits/{id}/composition/nouveau', name: 'app_kit_composition_new', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(KitVoter::EDIT, subject: 'kit')]
     public function addComposition(Kit $kit, Request $request, EntityManagerInterface $entityManager): Response
     {
         $user = $this->currentArtisan();
-        if ($kit->getUser()?->getId() !== $user->getId()) {
-            throw $this->createNotFoundException();
-        }
 
         $kitMaterial = (new KitMaterial())->setKit($kit);
         $form = $this->createForm(KitMaterialType::class, $kitMaterial, ['user' => $user]);

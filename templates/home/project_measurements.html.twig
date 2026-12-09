@@ -86,7 +86,7 @@
                                                     {% endif %}
                                                 </small>
                                                 {% if measurement.photo %}
-                                                    <small>{{ 'Photo associée'|trans }}: <a href="{{ measurement.photo.filePath }}">{{ measurement.photo.filePath|split('/')|last }}</a></small>
+                                                    <small>{{ 'Photo associée'|trans }}: <a href="{{ path('app_project_photo_show', {id: project.id, photoId: measurement.photo.id}) }}">{{ measurement.photo.filePath|split('/')|last }}</a></small>
                                                 {% endif %}
                                             </div>
                                             <div class="measurement-row-actions">

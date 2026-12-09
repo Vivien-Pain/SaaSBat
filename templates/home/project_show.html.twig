@@ -140,7 +140,7 @@
                     <button class="button-primary" type="submit">{{ 'Ajouter la photo'|trans }}</button>
                 {{ form_end(photoForm) }}
                 {% if project.photos is not empty %}
-                    <div class="photo-gallery">{% for photo in project.photos %}<figure><img src="{{ photo.filePath }}" alt="{{ 'Photo du chantier'|trans }}"><figcaption>{{ 'Photo du chantier'|trans }}</figcaption></figure>{% endfor %}</div>
+                    <div class="photo-gallery">{% for photo in project.photos %}<figure><img src="{{ path('app_project_photo_show', {id: project.id, photoId: photo.id}) }}" alt="{{ 'Photo du chantier'|trans }}"><figcaption>{{ 'Photo du chantier'|trans }}</figcaption></figure>{% endfor %}</div>
                 {% endif %}
             </section>
         </div>

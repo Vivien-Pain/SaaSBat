@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Kit;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,28 +17,26 @@ class KitRepository extends ServiceEntityRepository
         parent::__construct($registry, Kit::class);
     }
 
-    //    /**
-    //     * @return Kit[] Returns an array of Kit objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('k')
-    //            ->andWhere('k.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('k.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+     * @return Kit[]
+     */
+    public function findByUserAndSearch(User $user, string $search = ''): array
+    {
+        $qb = $this->createQueryBuilder('k')
+            ->leftJoin('k.kitMaterials', 'km')
+            ->leftJoin('km.material', 'm')
+            ->addSelect('km', 'm')
+            ->distinct()
+            ->andWhere('k.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('k.name', 'ASC');
 
-    //    public function findOneBySomeField($value): ?Kit
-    //    {
-    //        return $this->createQueryBuilder('k')
-    //            ->andWhere('k.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        if ('' !== $search) {
+            $qb
+                ->andWhere('(LOWER(k.name) LIKE LOWER(:search) OR (m.user = :user AND LOWER(m.name) LIKE LOWER(:search)))')
+                ->setParameter('search', '%'.$search.'%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

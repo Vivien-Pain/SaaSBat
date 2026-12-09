@@ -10,6 +10,7 @@ use App\Entity\QuoteLine;
 use App\Entity\User;
 use App\Form\QuoteLineType;
 use App\Security\Voter\ProjectVoter;
+use App\Security\Voter\QuoteVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -46,6 +47,7 @@ final class QuoteController extends AbstractController
     }
 
     #[Route('/devis/{id}', name: 'app_quote_show', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(QuoteVoter::EDIT, subject: 'quote')]
     public function show(Quote $quote, Request $request, EntityManagerInterface $entityManager): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
@@ -138,6 +140,7 @@ final class QuoteController extends AbstractController
     }
 
     #[Route('/devis/{id}/lignes/{lineId}/supprimer', name: 'app_quote_line_delete', methods: ['POST'], requirements: ['id' => '\d+', 'lineId' => '\d+'])]
+    #[IsGranted(QuoteVoter::EDIT, subject: 'quote')]
     public function deleteLine(Quote $quote, int $lineId, Request $request, EntityManagerInterface $entityManager): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
@@ -164,6 +167,7 @@ final class QuoteController extends AbstractController
     }
 
     #[Route('/devis/{id}/envoyer', name: 'app_quote_mark_sent', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(QuoteVoter::EDIT, subject: 'quote')]
     public function markAsSent(Quote $quote, Request $request, EntityManagerInterface $entityManager): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
@@ -183,6 +187,7 @@ final class QuoteController extends AbstractController
     }
 
     #[Route('/devis/{id}/pdf', name: 'app_quote_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[IsGranted(QuoteVoter::VIEW, subject: 'quote')]
     public function pdf(Quote $quote): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
@@ -224,6 +229,7 @@ final class QuoteController extends AbstractController
     }
 
     #[Route('/devis/{id}/bon-de-commande', name: 'app_quote_purchase_order', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[IsGranted(QuoteVoter::VIEW, subject: 'quote')]
     public function purchaseOrder(Quote $quote): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
@@ -244,6 +250,7 @@ final class QuoteController extends AbstractController
     }
 
     #[Route('/devis/{id}/bon-de-commande/pdf', name: 'app_quote_purchase_order_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[IsGranted(QuoteVoter::VIEW, subject: 'quote')]
     public function purchaseOrderPdf(Quote $quote): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();
@@ -281,6 +288,7 @@ final class QuoteController extends AbstractController
     }
 
     #[Route('/devis/{id}/bon-de-commande/csv', name: 'app_quote_purchase_order_csv', methods: ['GET'], requirements: ['id' => '\d+'])]
+    #[IsGranted(QuoteVoter::VIEW, subject: 'quote')]
     public function purchaseOrderCsv(Quote $quote): Response
     {
         $project = $quote->getProject() ?? throw $this->createNotFoundException();

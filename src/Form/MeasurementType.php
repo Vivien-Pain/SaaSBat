@@ -71,20 +71,26 @@ class MeasurementType extends AbstractType
             ->add('length', NumberType::class, [
                 'label' => sprintf('Longueur (%s)', $lengthUnitLabel),
                 'required' => false,
+                'html5' => true,
                 'scale' => 2,
-                'attr' => ['step' => '0.01', 'min' => '0', 'data-field' => 'length'],
+                'invalid_message' => 'Veuillez saisir un nombre valide.',
+                'attr' => ['step' => '0.01', 'min' => '0.01', 'data-field' => 'length'],
             ])
             ->add('width', NumberType::class, [
                 'label' => sprintf('Largeur (%s)', $lengthUnitLabel),
                 'required' => false,
+                'html5' => true,
                 'scale' => 2,
-                'attr' => ['step' => '0.01', 'min' => '0', 'data-field' => 'width'],
+                'invalid_message' => 'Veuillez saisir un nombre valide.',
+                'attr' => ['step' => '0.01', 'min' => '0.01', 'data-field' => 'width'],
             ])
             ->add('height', NumberType::class, [
                 'label' => sprintf('Hauteur (%s)', $lengthUnitLabel),
                 'required' => false,
+                'html5' => true,
                 'scale' => 2,
-                'attr' => ['step' => '0.01', 'min' => '0', 'data-field' => 'height'],
+                'invalid_message' => 'Veuillez saisir un nombre valide.',
+                'attr' => ['step' => '0.01', 'min' => '0.01', 'data-field' => 'height'],
             ])
             ->add('specificities', TextareaType::class, [
                 'label' => 'Spécificités / Contraintes',

@@ -16,6 +16,7 @@ use App\Security\Voter\ProjectVoter;
 use App\Service\UnitCatalog;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -41,29 +42,8 @@ final class ProjectController extends AbstractController
             throw $this->createNotFoundException('Cet état de chantier n’existe pas.');
         }
 
-        $projectsQuery = $projectRepository->createQueryBuilder('p')
-            ->join('p.client', 'c')
-            ->andWhere('c.company = :company')
-            ->setParameter('company', $user->getCompany());
-
-        if ('active' === $status) {
-            $projectsQuery
-                ->andWhere('p.status != :completedStatus')
-                ->setParameter('completedStatus', 'completed');
-        } elseif ('all' !== $status) {
-            $projectsQuery
-                ->andWhere('p.status = :status')
-                ->setParameter('status', $status);
-        }
-
-        if ('' !== $search) {
-            $projectsQuery
-                ->andWhere('LOWER(p.name) LIKE LOWER(:search) OR LOWER(c.fullName) LIKE LOWER(:search)')
-                ->setParameter('search', '%'.$search.'%');
-        }
-
         return $this->render('home/project_index.html.twig', [
-            'projects' => $projectsQuery->orderBy('p.id', 'DESC')->getQuery()->getResult(),
+            'projects' => $projectRepository->findByCompanyAndFilters($user->getCompany(), $status, $search),
             'search' => $search,
             'status' => $status,
         ]);
@@ -323,7 +303,7 @@ final class ProjectController extends AbstractController
 
             try {
                 $file->move($photosDirectory, $filename);
-                $photo = (new Photo())->setFilePath('/uploads/photos/'.$filename);
+                $photo = (new Photo())->setFilePath($filename);
                 $project->addPhoto($photo);
                 $entityManager->persist($photo);
                 $entityManager->flush();
@@ -337,6 +317,53 @@ final class ProjectController extends AbstractController
         } else {
             $this->addFlash('error', 'Sélectionnez une image valide (JPG, PNG ou WebP, 8 Mo maximum).');
         }
+
+        return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
+    }
+
+    #[Route('/chantiers/{id}/photos/{photoId}', name: 'app_project_photo_show', methods: ['GET'], requirements: ['id' => '\d+', 'photoId' => '\d+'])]
+    #[IsGranted(ProjectVoter::VIEW, subject: 'project')]
+    public function showPhoto(
+        Project $project,
+        int $photoId,
+        string $photosDirectory,
+    ): Response {
+        $photo = $project->getPhotos()->filter(static fn (Photo $item): bool => $item->getId() === $photoId)->first();
+        if (!$photo instanceof Photo) {
+            throw $this->createNotFoundException('Photo introuvable.');
+        }
+
+        $filePath = rtrim($photosDirectory, '/').'/'.basename((string) $photo->getFilePath());
+        if (!is_file($filePath)) {
+            throw $this->createNotFoundException('Fichier photo introuvable.');
+        }
+
+        return new BinaryFileResponse($filePath);
+    }
+
+    #[Route('/chantiers/{id}/photos/{photoId}/supprimer', name: 'app_project_photo_delete', methods: ['POST'], requirements: ['id' => '\d+', 'photoId' => '\d+'])]
+    #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
+    public function deletePhoto(
+        Project $project,
+        int $photoId,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        string $photosDirectory,
+    ): Response {
+        $photo = $project->getPhotos()->filter(static fn (Photo $item): bool => $item->getId() === $photoId)->first();
+        if (!$photo instanceof Photo || !$this->isCsrfTokenValid('delete_photo_'.$photoId, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $filePath = rtrim($photosDirectory, '/').'/'.basename((string) $photo->getFilePath());
+        $entityManager->remove($photo);
+        $entityManager->flush();
+
+        if (is_file($filePath)) {
+            @unlink($filePath);
+        }
+
+        $this->addFlash('success', 'La photo a bien été supprimée.');
 
         return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
     }

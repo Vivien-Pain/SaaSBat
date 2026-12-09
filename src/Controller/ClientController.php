@@ -6,6 +6,7 @@ use App\Entity\Client;
 use App\Entity\User;
 use App\Form\ClientType;
 use App\Repository\ClientRepository;
+use App\Security\Voter\ClientVoter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,19 +23,8 @@ final class ClientController extends AbstractController
         $user = $this->currentUserWithCompany();
         $search = trim($request->query->getString('q'));
 
-        $clientsQuery = $clientRepository->createQueryBuilder('c')
-            ->andWhere('c.company = :company')
-            ->setParameter('company', $user->getCompany())
-            ->orderBy('c.fullName', 'ASC');
-
-        if ('' !== $search) {
-            $clientsQuery
-                ->andWhere('LOWER(c.fullName) LIKE LOWER(:search)')
-                ->setParameter('search', '%'.$search.'%');
-        }
-
         return $this->render('home/client_index.html.twig', [
-            'clients' => $clientsQuery->getQuery()->getResult(),
+            'clients' => $clientRepository->findByCompanyAndSearch($user->getCompany(), $search),
             'search' => $search,
         ]);
     }
@@ -61,13 +51,9 @@ final class ClientController extends AbstractController
     }
 
     #[Route('/clients/{id}/modifier', name: 'app_client_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(ClientVoter::EDIT, subject: 'client')]
     public function edit(Client $client, Request $request, EntityManagerInterface $entityManager): Response
     {
-        $user = $this->currentUserWithCompany();
-        if ($client->getCompany() !== $user->getCompany()) {
-            throw $this->createAccessDeniedException();
-        }
-
         $form = $this->createForm(ClientType::class, $client);
         $form->handleRequest($request);
 
