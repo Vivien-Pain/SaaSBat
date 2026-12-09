@@ -22,7 +22,7 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
 ## N.T.H. (hors MVP)
 
-- [ ] Bon de commande séparé : générer une liste exportable des matériaux et quantités, à partir des quantités calculées dans un devis.
+- [x] Bon de commande séparé : générer une liste exportable des matériaux et quantités, à partir des quantités calculées dans un devis.
 - [ ] Outil de dessin web : annoter les cotes et tracer des lignes directement sur la photo du chantier.
 - [ ] Actualisation des tarifs : connecter une API JSON pour mettre à jour les prix des matériaux des kits.
 

@@ -223,6 +223,130 @@ final class QuoteController extends AbstractController
         ]);
     }
 
+    #[Route('/devis/{id}/bon-de-commande', name: 'app_quote_purchase_order', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function purchaseOrder(Quote $quote): Response
+    {
+        $project = $quote->getProject() ?? throw $this->createNotFoundException();
+        $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
+        if ($quote->getQuoteLines()->isEmpty()) {
+            $this->addFlash('error', 'Ajoutez au moins une ligne avant de générer le bon de commande.');
+
+            return $this->redirectToRoute('app_quote_show', ['id' => $quote->getId()]);
+        }
+
+        return $this->render('home/purchase_order.html.twig', [
+            'quote' => $quote,
+            'project' => $project,
+            'client' => $project->getClient(),
+            'company' => $project->getClient()?->getCompany(),
+            'materials' => $this->aggregateMaterials($quote),
+        ]);
+    }
+
+    #[Route('/devis/{id}/bon-de-commande/pdf', name: 'app_quote_purchase_order_pdf', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function purchaseOrderPdf(Quote $quote): Response
+    {
+        $project = $quote->getProject() ?? throw $this->createNotFoundException();
+        $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
+        if ($quote->getQuoteLines()->isEmpty()) {
+            $this->addFlash('error', 'Ajoutez au moins une ligne avant de générer le bon de commande.');
+
+            return $this->redirectToRoute('app_quote_show', ['id' => $quote->getId()]);
+        }
+
+        $html = $this->renderView('home/purchase_order_pdf.html.twig', [
+            'quote' => $quote,
+            'project' => $project,
+            'client' => $project->getClient(),
+            'company' => $project->getClient()?->getCompany(),
+            'materials' => $this->aggregateMaterials($quote),
+        ]);
+
+        $options = new Options();
+        $options->setDefaultFont('DejaVu Sans');
+        $options->setIsRemoteEnabled(false);
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper('A4');
+        $dompdf->render();
+
+        $filename = sprintf('%s-bon-de-commande.pdf', $quote->getReference());
+        $disposition = HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename);
+
+        return new Response($dompdf->output(), Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => $disposition,
+        ]);
+    }
+
+    #[Route('/devis/{id}/bon-de-commande/csv', name: 'app_quote_purchase_order_csv', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function purchaseOrderCsv(Quote $quote): Response
+    {
+        $project = $quote->getProject() ?? throw $this->createNotFoundException();
+        $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
+        if ($quote->getQuoteLines()->isEmpty()) {
+            $this->addFlash('error', 'Ajoutez au moins une ligne avant de générer le bon de commande.');
+
+            return $this->redirectToRoute('app_quote_show', ['id' => $quote->getId()]);
+        }
+
+        $materials = $this->aggregateMaterials($quote);
+        $handle = fopen('php://temp', 'r+');
+        fputcsv($handle, ['Matériau', 'Quantité', 'Unité', 'Prix unitaire HT', 'Total HT'], ';');
+        foreach ($materials as $item) {
+            fputcsv($handle, [
+                $item['name'],
+                number_format($item['quantity'], 2, ',', ''),
+                $item['unit'],
+                number_format($item['unit_price'], 2, ',', ''),
+                number_format($item['total'], 2, ',', ''),
+            ], ';');
+        }
+        rewind($handle);
+        $csv = stream_get_contents($handle);
+        fclose($handle);
+
+        $filename = sprintf('%s-bon-de-commande.csv', $quote->getReference());
+        $disposition = HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $filename);
+
+        return new Response($csv, Response::HTTP_OK, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => $disposition,
+        ]);
+    }
+
+    /**
+     * @return list<array{name: string, unit: string, quantity: float, unit_price: float, total: float}>
+     */
+    private function aggregateMaterials(Quote $quote): array
+    {
+        $aggregated = [];
+
+        foreach ($quote->getQuoteLines() as $line) {
+            foreach ($line->getMaterialsSnapshot() as $item) {
+                $name = (string) ($item['name'] ?? '');
+                $unit = (string) ($item['unit'] ?? '');
+                $key = $name . '|' . $unit;
+
+                if (!isset($aggregated[$key])) {
+                    $aggregated[$key] = [
+                        'name' => $name,
+                        'unit' => $unit,
+                        'quantity' => 0.0,
+                        'unit_price' => (float) ($item['unit_price'] ?? 0.0),
+                        'total' => 0.0,
+                    ];
+                }
+
+                $aggregated[$key]['quantity'] += (float) ($item['quantity'] ?? 0.0);
+                $aggregated[$key]['total'] += (float) ($item['total'] ?? 0.0);
+            }
+        }
+
+        return array_values($aggregated);
+    }
+
     private function renderQuote(
         Quote $quote,
         FormView $form,

@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Bon de commande'|trans }} - {{ quote.reference }} - SpeedBat{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    {{ component('Sidebar') }}
+    <main class="form-page"><div class="form-container">
+        <a class="back-link" href="{{ path('app_quote_show', {id: quote.id}) }}">{{ '← Retour au devis'|trans }}</a>
+
+        <header class="form-heading">
+            <p class="eyebrow">{{ 'Bon de commande'|trans }}</p>
+            <h1>{{ quote.reference }}</h1>
+            <p>{{ project.name }}{% if client %} · {{ client.fullName }}{% endif %}</p>
+        </header>
+
+        <section class="form-card">
+            <div class="card-heading">
+                <div>
+                    <p class="eyebrow">{{ 'Approvisionnement'|trans }}</p>
+                    <h2>{{ 'Liste des matériaux à commander'|trans }}</h2>
+                </div>
+                <div class="page-header-actions">
+                    <a class="button-secondary" href="{{ path('app_quote_purchase_order_csv', {id: quote.id}) }}">{{ 'Exporter CSV'|trans }}</a>
+                    <a class="button-primary" href="{{ path('app_quote_purchase_order_pdf', {id: quote.id}) }}">{{ 'Télécharger le PDF'|trans }}</a>
+                </div>
+            </div>
+
+            {% if materials is empty %}
+                <p>{{ 'Aucun matériau dans ce devis.'|trans }}</p>
+            {% else %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Matériau'|trans }}</th>
+                            <th>{{ 'Quantité'|trans }}</th>
+                            <th>{{ 'Unité'|trans }}</th>
+                            <th>{{ 'Prix unitaire HT'|trans }}</th>
+                            <th>{{ 'Total HT'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set totalMaterials = 0 %}
+                        {% for item in materials %}
+                            {% set totalMaterials = totalMaterials + item.total %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.quantity|number_format(2, ',', ' ') }}</td>
+                                <td>{{ item.unit }}</td>
+                                <td>{{ item.unit_price|number_format(2, ',', ' ') }} €</td>
+                                <td>{{ item.total|number_format(2, ',', ' ') }} €</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="4" style="text-align: right;">{{ 'Total matériaux HT'|trans }}</th>
+                            <th>{{ totalMaterials|number_format(2, ',', ' ') }} €</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            {% endif %}
+        </section>
+    </div></main>
+</div>
+{% endblock %}
