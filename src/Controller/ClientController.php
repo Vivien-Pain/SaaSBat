@@ -60,6 +60,30 @@ final class ClientController extends AbstractController
         return $this->render('home/client_new.html.twig', ['form' => $form]);
     }
 
+    #[Route('/clients/{id}/modifier', name: 'app_client_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function edit(Client $client, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->currentUserWithCompany();
+        if ($client->getCompany() !== $user->getCompany()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $form = $this->createForm(ClientType::class, $client);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+            $this->addFlash('success', 'Le client a bien été modifié.');
+
+            return $this->redirectToRoute('app_clients');
+        }
+
+        return $this->render('home/client_new.html.twig', [
+            'form' => $form,
+            'client' => $client,
+        ]);
+    }
+
     private function currentUserWithCompany(): User
     {
         $user = $this->getUser();

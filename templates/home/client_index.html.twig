@@ -30,6 +30,7 @@
                     <article class="client-card">
                         <div class="card-topline"><div class="avatar">{{ client.fullName|slice(0, 2)|upper }}</div><span class="badge">{{ client.projects|length }} {{ (client.projects|length == 1 ? 'chantier' : 'chantiers')|trans }}</span></div>
                         <h2 class="card-title">{{ client.fullName }}</h2><p class="card-text">{{ client.email|default('Email non renseigné'|trans) }}</p><p class="card-text">{{ client.phone|default('Téléphone non renseigné'|trans) }}</p>
+                        <div class="card-actions"><a class="button-secondary" href="{{ path('app_client_edit', {id: client.id}) }}">{{ 'Modifier'|trans }}</a></div>
                     </article>
                 {% endfor %}
             </div>

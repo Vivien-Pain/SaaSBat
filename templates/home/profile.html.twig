@@ -12,8 +12,7 @@
         <div class="form-row">{{ component('form_field', { field: profileForm.locale }) }}{{ component('form_field', { field: profileForm.unitSystem }) }}</div>
         <h2 class="form-section-title">{{ 'Informations de l’entreprise'|trans }}</h2>
         <div class="form-row">{{ component('form_field', { field: profileForm.companyName }) }}{{ component('form_field', { field: profileForm.companySiret }) }}</div>
-        {{ component('form_field', { field: profileForm.companyAddress }) }}
-        {{ component('form_field', { field: profileForm.companyHourlyRate }) }}
+        <div class="form-row">{{ component('form_field', { field: profileForm.companyAddress }) }}{{ component('form_field', { field: profileForm.companyHourlyRate }) }}</div>
         <button class="button-primary button-full" type="submit">{{ 'Enregistrer'|trans }}</button>
     {{ form_end(profileForm) }}
 </div></main></div>

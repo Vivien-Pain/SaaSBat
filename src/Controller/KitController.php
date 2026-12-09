@@ -148,6 +148,34 @@ final class KitController extends AbstractController
         ]);
     }
 
+    #[Route('/kits/materiaux/{id}/modifier', name: 'app_kit_material_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function editMaterial(Material $material, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $user = $this->currentArtisan();
+        if ($material->getUser() !== $user) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $form = $this->createForm(MaterialType::class, $material, [
+            'locale' => $request->getLocale(),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entityManager->flush();
+            $this->addFlash('success', 'Le matériau a bien été modifié.');
+
+            return $this->redirectToRoute('app_kits');
+        }
+
+        return $this->render('kit/form.html.twig', [
+            'form' => $form,
+            'formTitle' => 'Modifier le matériau',
+            'formIntro' => 'Mettez à jour les informations et le tarif de ce matériau.',
+            'submitLabel' => 'Enregistrer',
+        ]);
+    }
+
     #[Route('/kits/{id}/composition/nouveau', name: 'app_kit_composition_new', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function addComposition(Kit $kit, Request $request, EntityManagerInterface $entityManager): Response
     {

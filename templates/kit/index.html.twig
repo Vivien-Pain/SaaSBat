@@ -21,8 +21,8 @@
             <button class="button-primary" type="submit">{{ 'Rechercher'|trans }}</button>
             {% if search %}<a class="button-secondary" href="{{ path('app_kits') }}">{{ 'Effacer'|trans }}</a>{% endif %}
         </form>
-        <section class="artisan-materials">
-            <h2>{{ 'Mes matériaux'|trans }}</h2>
+        <details class="collapsible-section artisan-materials" open>
+            <summary class="collapsible-summary"><h2>{{ 'Mes matériaux'|trans }} <span class="project-tab-count">{{ materials|length }}</span></h2></summary>
             {% if materials is empty %}
                 <p class="card-text">{{ 'Aucun matériau pour le moment.'|trans }}</p>
             {% else %}
@@ -33,11 +33,14 @@
                             {% set unitSystem = app.user.unitSystem|default('metric') %}
                             {% set unitPrice = convert_unit_price(material.unitPrice, material.unit, 'metric', unitSystem) %}
                             <p class="card-text">{{ unitPrice|localized_currency(app.request.locale) }} / {{ unit_symbol(material.unit, unitSystem) }}</p>
+                            <div class="card-actions"><a class="button-secondary" href="{{ path('app_kit_material_edit', {id: material.id}) }}">{{ 'Modifier'|trans }}</a></div>
                         </article>
                     {% endfor %}
                 </div>
             {% endif %}
-        </section>
+        </details>
+        <details class="collapsible-section" open>
+            <summary class="collapsible-summary"><h2>{{ 'Kits'|trans }} <span class="project-tab-count">{{ kits|length }}</span></h2></summary>
         {% if kits is empty %}
             <div class="empty-state">
                 <p class="empty-icon">◇</p>
@@ -109,6 +112,7 @@
                 {% endfor %}
             </div>
         {% endif %}
+        </details>
     </div></main>
 </div>
 {% endblock %}
