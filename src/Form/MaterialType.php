@@ -50,7 +50,8 @@ final class MaterialType extends AbstractType
         ]);
         $resolver->setAllowedTypes('locale', 'string');
     }
-     public function getBlockPrefix(): string
+
+    public function getBlockPrefix(): string
     {
         return 'form';
     }

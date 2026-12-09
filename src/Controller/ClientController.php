@@ -2,8 +2,8 @@
 
 namespace App\Controller;
 
+use App\Controller\Trait\UserContextTrait;
 use App\Entity\Client;
-use App\Entity\User;
 use App\Form\ClientType;
 use App\Repository\ClientRepository;
 use App\Security\Voter\ClientVoter;
@@ -17,14 +17,27 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ClientController extends AbstractController
 {
+    use UserContextTrait;
+
+    private const PAGE_SIZE = 20;
+
     #[Route('/clients', name: 'app_clients', methods: ['GET'])]
     public function index(Request $request, ClientRepository $clientRepository): Response
     {
         $user = $this->currentUserWithCompany();
         $search = trim($request->query->getString('q'));
+        $page = max(1, $request->query->getInt('page', 1));
+        $clients = $clientRepository->findByCompanyAndSearch($user->getCompany(), $search, $page, self::PAGE_SIZE);
+        $pageCount = max(1, (int) ceil(count($clients) / self::PAGE_SIZE));
+        if ($page > $pageCount) {
+            $page = $pageCount;
+            $clients = $clientRepository->findByCompanyAndSearch($user->getCompany(), $search, $page, self::PAGE_SIZE);
+        }
 
         return $this->render('home/client_index.html.twig', [
-            'clients' => $clientRepository->findByCompanyAndSearch($user->getCompany(), $search),
+            'clients' => $clients,
+            'page' => $page,
+            'pageCount' => $pageCount,
             'search' => $search,
         ]);
     }
@@ -68,15 +81,5 @@ final class ClientController extends AbstractController
             'form' => $form,
             'client' => $client,
         ]);
-    }
-
-    private function currentUserWithCompany(): User
-    {
-        $user = $this->getUser();
-        if (!$user instanceof User || null === $user->getCompany()) {
-            throw $this->createAccessDeniedException();
-        }
-
-        return $user;
     }
 }

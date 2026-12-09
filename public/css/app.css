@@ -326,6 +326,28 @@ textarea {
     font-size: 14px;
 }
 
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+    color: var(--muted);
+}
+
+.pagination a {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--brand);
+    background: #fff;
+    text-decoration: none;
+}
+
+.pagination a:hover {
+    border-color: var(--brand);
+}
+
 .eyebrow {
     margin: 0;
     color: var(--brand);

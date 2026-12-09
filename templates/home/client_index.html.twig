@@ -34,6 +34,7 @@
                     </article>
                 {% endfor %}
             </div>
+            {% include 'components/pagination.html.twig' with {route: 'app_clients', page: page, pageCount: pageCount, pageParameter: 'page'} only %}
         {% endif %}
     </div></main>
 </div>

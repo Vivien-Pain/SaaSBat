@@ -4,8 +4,8 @@ namespace App\Tests\Functional;
 
 use App\Entity\Kit;
 use App\Entity\KitMaterial;
-use App\Entity\Measurement;
 use App\Entity\Material;
+use App\Entity\Measurement;
 use App\Entity\User;
 use App\Tests\AbstractWebTestCase;
 
@@ -44,6 +44,33 @@ final class CatalogKitTest extends AbstractWebTestCase
         self::assertSelectorTextContains('.kit-cost-labor', '20,00');
         self::assertSelectorTextContains('.kit-cost-total', '32,50');
         self::assertSelectorExists('.sidebar-link[href="/kits"].is-active');
+    }
+
+    public function testKitAndMaterialListsArePaginatedIndependently(): void
+    {
+        [, $user] = $this->createArtisan('catalog-pagination@example.test', 'Entreprise Pagination', 'Pagination Test');
+        for ($index = 1; $index <= 21; ++$index) {
+            $kit = (new Kit())
+                ->setName(sprintf('Kit %02d', $index))
+                ->setLaborTime(0.5)
+                ->setUser($user);
+            $material = (new Material())
+                ->setName(sprintf('Matériau %02d', $index))
+                ->setUnit('kg')
+                ->setUnitPrice('2.50')
+                ->setUser($user);
+            $this->persistAndFlush($kit, $material);
+        }
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/kits?kitsPage=2&materialsPage=2');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $this->client->getCrawler()->filter('.kit-card'));
+        self::assertSelectorTextContains('.kit-card', 'Kit 21');
+        self::assertCount(1, $this->client->getCrawler()->filter('.artisan-materials .client-card'));
+        self::assertSelectorTextContains('.artisan-materials', 'Matériau 21');
+        self::assertCount(2, $this->client->getCrawler()->filter('.pagination'));
     }
 
     public function testKitCalculatesMaterialAndLaborForAreaMeasurementsButRejectsLinearOnes(): void
@@ -207,7 +234,7 @@ final class CatalogKitTest extends AbstractWebTestCase
         self::assertSame(2.5, $kitMaterial->getQuantity());
 
         $this->client->request('GET', sprintf('/kits/%d/composition/nouveau', $otherKit->getId()));
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseStatusCodeSame(403);
 
         $this->client->loginUser($otherUser);
         $this->client->request('GET', '/kits');

@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Company;
 use App\Entity\Project;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -18,10 +19,15 @@ class ProjectRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Project[]
+     * @return Paginator<Project>
      */
-    public function findByCompanyAndFilters(Company $company, string $status = 'active', string $search = ''): array
-    {
+    public function findByCompanyAndFilters(
+        Company $company,
+        string $status = 'active',
+        string $search = '',
+        int $page = 1,
+        int $pageSize = 20,
+    ): Paginator {
         $qb = $this->createQueryBuilder('p')
             ->join('p.client', 'c')
             ->andWhere('c.company = :company')
@@ -43,9 +49,11 @@ class ProjectRepository extends ServiceEntityRepository
                 ->setParameter('search', '%'.$search.'%');
         }
 
-        return $qb
+        $qb
             ->orderBy('p.id', 'DESC')
-            ->getQuery()
-            ->getResult();
+            ->setFirstResult((max(1, $page) - 1) * $pageSize)
+            ->setMaxResults($pageSize);
+
+        return new Paginator($qb->getQuery());
     }
 }

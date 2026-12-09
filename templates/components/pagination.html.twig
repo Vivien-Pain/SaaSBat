@@ -1,0 +1,13 @@
+{% if pageCount > 1 %}
+    {% set previousParameters = app.request.query.all|merge({(pageParameter): page - 1}) %}
+    {% set nextParameters = app.request.query.all|merge({(pageParameter): page + 1}) %}
+    <nav class="pagination" aria-label="{{ 'Pagination'|trans }}">
+        {% if page > 1 %}
+            <a href="{{ path(route, previousParameters) }}">{{ 'Précédent'|trans }}</a>
+        {% endif %}
+        <span>{{ page }} / {{ pageCount }}</span>
+        {% if page < pageCount %}
+            <a href="{{ path(route, nextParameters) }}">{{ 'Suivant'|trans }}</a>
+        {% endif %}
+    </nav>
+{% endif %}

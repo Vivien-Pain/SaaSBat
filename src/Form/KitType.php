@@ -34,6 +34,7 @@ final class KitType extends AbstractType
     {
         $resolver->setDefaults(['data_class' => Kit::class]);
     }
+
     public function getBlockPrefix(): string
     {
         return 'form';

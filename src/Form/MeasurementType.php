@@ -18,7 +18,7 @@ class MeasurementType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $unitSystem = $options['unit_system'];
-        $lengthUnitLabel = $unitSystem === 'imperial' ? 'ft' : 'm';
+        $lengthUnitLabel = 'imperial' === $unitSystem ? 'ft' : 'm';
 
         $workChoices = $options['is_exterior']
             ? [
@@ -43,11 +43,11 @@ class MeasurementType extends AbstractType
                 'attr' => ['placeholder' => 'Ex: Terrasse Sud, Mur Salon...'],
             ])
            ->add('wallType', ChoiceType::class, [
-                'label' => 'Type d\'ouvrage',
-                'required' => true,
-                'placeholder' => 'Choisir un type d\'ouvrage...',
-                'choices' => $workChoices,
-            ])
+               'label' => 'Type d\'ouvrage',
+               'required' => true,
+               'placeholder' => 'Choisir un type d\'ouvrage...',
+               'choices' => $workChoices,
+           ])
             ->add('supportCondition', ChoiceType::class, [
                 'label' => 'État du support',
                 'required' => true,
@@ -109,7 +109,7 @@ class MeasurementType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([    
+        $resolver->setDefaults([
             'data_class' => Measurement::class,
             'photos' => [],
             'unit_system' => 'metric',

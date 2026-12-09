@@ -51,7 +51,8 @@ final class KitMaterialType extends AbstractType
         ]);
         $resolver->setAllowedTypes('user', User::class);
     }
-     public function getBlockPrefix(): string
+
+    public function getBlockPrefix(): string
     {
         return 'form';
     }

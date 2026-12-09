@@ -1,0 +1,439 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Class App\\Controller\\Admin\\ClientCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/ClientCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\CompanyCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/CompanyCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\KitCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/KitCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\KitMaterialCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/KitMaterialCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\MaterialCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/MaterialCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\PhotoCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/PhotoCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\ProjectCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/ProjectCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\UserCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/UserCrudController.php
+
+		-
+			message: '#^Class App\\Controller\\Admin\\ZoneCrudController extends generic class EasyCorp\\Bundle\\EasyAdminBundle\\Controller\\AbstractCrudController but does not specify its types\: TEntity$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Controller/Admin/ZoneCrudController.php
+
+		-
+			message: '#^Property App\\Entity\\Client\:\:\$company type mapping mismatch\: property can contain App\\Entity\\Company\|null but database expects App\\Entity\\Company\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Client.php
+
+		-
+			message: '#^Property App\\Entity\\Client\:\:\$fullName type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Client.php
+
+		-
+			message: '#^Property App\\Entity\\Company\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Company.php
+
+		-
+			message: '#^Property App\\Entity\\Company\:\:\$siret type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Company.php
+
+		-
+			message: '#^Property App\\Entity\\Kit\:\:\$laborTime type mapping mismatch\: property can contain float\|null but database expects float\|int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Kit.php
+
+		-
+			message: '#^Property App\\Entity\\Kit\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Kit.php
+
+		-
+			message: '#^Property App\\Entity\\Kit\:\:\$user type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Kit.php
+
+		-
+			message: '#^Property App\\Entity\\KitMaterial\:\:\$kit type mapping mismatch\: property can contain App\\Entity\\Kit\|null but database expects App\\Entity\\Kit\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/KitMaterial.php
+
+		-
+			message: '#^Property App\\Entity\\KitMaterial\:\:\$material type mapping mismatch\: property can contain App\\Entity\\Material\|null but database expects App\\Entity\\Material\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/KitMaterial.php
+
+		-
+			message: '#^Property App\\Entity\\KitMaterial\:\:\$quantity type mapping mismatch\: property can contain float\|null but database expects float\|int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/KitMaterial.php
+
+		-
+			message: '#^Property App\\Entity\\Material\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Material.php
+
+		-
+			message: '#^Property App\\Entity\\Material\:\:\$unit type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Material.php
+
+		-
+			message: '#^Property App\\Entity\\Material\:\:\$unitPrice type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Material.php
+
+		-
+			message: '#^Property App\\Entity\\Material\:\:\$user type mapping mismatch\: property can contain App\\Entity\\User\|null but database expects App\\Entity\\User\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Material.php
+
+		-
+			message: '#^Property App\\Entity\\Measurement\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Measurement.php
+
+		-
+			message: '#^Property App\\Entity\\Measurement\:\:\$zone type mapping mismatch\: property can contain App\\Entity\\Zone\|null but database expects App\\Entity\\Zone\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Measurement.php
+
+		-
+			message: '#^Property App\\Entity\\Photo\:\:\$filePath type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Photo.php
+
+		-
+			message: '#^Property App\\Entity\\Photo\:\:\$project type mapping mismatch\: property can contain App\\Entity\\Project\|null but database expects App\\Entity\\Project\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Photo.php
+
+		-
+			message: '#^Property App\\Entity\\Project\:\:\$client type mapping mismatch\: property can contain App\\Entity\\Client\|null but database expects App\\Entity\\Client\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Project.php
+
+		-
+			message: '#^Property App\\Entity\\Project\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Project.php
+
+		-
+			message: '#^Property App\\Entity\\Project\:\:\$status type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Project.php
+
+		-
+			message: '#^Property App\\Entity\\Quote\:\:\$createdAt type mapping mismatch\: property can contain DateTimeImmutable\|null but database expects DateTimeImmutable\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Quote.php
+
+		-
+			message: '#^Property App\\Entity\\Quote\:\:\$project type mapping mismatch\: property can contain App\\Entity\\Project\|null but database expects App\\Entity\\Project\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Quote.php
+
+		-
+			message: '#^Property App\\Entity\\Quote\:\:\$reference type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Quote.php
+
+		-
+			message: '#^Property App\\Entity\\Quote\:\:\$status type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Quote.php
+
+		-
+			message: '#^Property App\\Entity\\Quote\:\:\$totalHt type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Quote.php
+
+		-
+			message: '#^Property App\\Entity\\Quote\:\:\$totalTtc type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Quote.php
+
+		-
+			message: '#^Method App\\Entity\\QuoteLine\:\:getMaterialsSnapshot\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Method App\\Entity\\QuoteLine\:\:setMaterialsSnapshot\(\) has parameter \$materialsSnapshot with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$clientLabel type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$kit type mapping mismatch\: property can contain App\\Entity\\Kit\|null but database expects App\\Entity\\Kit\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$laborCost type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$laborHours type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$materialsSnapshot type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$measurement type mapping mismatch\: property can contain App\\Entity\\Measurement\|null but database expects App\\Entity\\Measurement\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$quantity type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$quote type mapping mismatch\: property can contain App\\Entity\\Quote\|null but database expects App\\Entity\\Quote\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$totalPrice type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$unitPrice type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$vatAmount type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\QuoteLine\:\:\$vatRate type mapping mismatch\: property can contain string\|null but database expects float\|int\|string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/QuoteLine.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$email type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$password type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\Zone\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Zone.php
+
+		-
+			message: '#^Property App\\Entity\\Zone\:\:\$project type mapping mismatch\: property can contain App\\Entity\\Project\|null but database expects App\\Entity\\Project\.$#'
+			identifier: doctrine.associationType
+			count: 1
+			path: src/Entity/Zone.php
+
+		-
+			message: '#^Class App\\Form\\ClientType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ClientType.php
+
+		-
+			message: '#^Class App\\Form\\KitMaterialType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/KitMaterialType.php
+
+		-
+			message: '#^Class App\\Form\\KitType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/KitType.php
+
+		-
+			message: '#^Class App\\Form\\MaterialType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/MaterialType.php
+
+		-
+			message: '#^Class App\\Form\\MeasurementType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/MeasurementType.php
+
+		-
+			message: '#^Class App\\Form\\PhotoUploadType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/PhotoUploadType.php
+
+		-
+			message: '#^Class App\\Form\\ProfileFormType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ProfileFormType.php
+
+		-
+			message: '#^Class App\\Form\\ProjectType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ProjectType.php
+
+		-
+			message: '#^Class App\\Form\\QuoteLineType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/QuoteLineType.php
+
+		-
+			message: '#^Class App\\Form\\RegistrationFormType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/RegistrationFormType.php
+
+		-
+			message: '#^Class App\\Form\\ZoneType extends generic class Symfony\\Component\\Form\\AbstractType but does not specify its types\: TData$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Form/ZoneType.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\HttpFoundation\\Session\\SessionInterface\:\:getFlashBag\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Security/AuthenticationEntryPoint.php
+
+		-
+			message: '#^Class App\\Security\\Voter\\ClientVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Security/Voter/ClientVoter.php
+
+		-
+			message: '#^Class App\\Security\\Voter\\KitVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Security/Voter/KitVoter.php
+
+		-
+			message: '#^Class App\\Security\\Voter\\MaterialVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Security/Voter/MaterialVoter.php
+
+		-
+			message: '#^Class App\\Security\\Voter\\ProjectVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Security/Voter/ProjectVoter.php
+
+		-
+			message: '#^Class App\\Security\\Voter\\QuoteVoter extends generic class Symfony\\Component\\Security\\Core\\Authorization\\Voter\\Voter but does not specify its types\: TAttribute, TSubject$#'
+			identifier: missingType.generics
+			count: 1
+			path: src/Security/Voter/QuoteVoter.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between false and string will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Twig/LocalizationExtension.php

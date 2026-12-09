@@ -2,12 +2,12 @@
 
 namespace App\Controller;
 
+use App\Controller\Trait\UserContextTrait;
 use App\Entity\Company;
 use App\Entity\Measurement;
 use App\Entity\Project;
 use App\Entity\Quote;
 use App\Entity\QuoteLine;
-use App\Entity\User;
 use App\Form\QuoteLineType;
 use App\Security\Voter\ProjectVoter;
 use App\Security\Voter\QuoteVoter;
@@ -16,15 +16,17 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[IsGranted('ROLE_USER')]
 final class QuoteController extends AbstractController
 {
+    use UserContextTrait;
+
     #[Route('/chantiers/{id}/devis/nouveau', name: 'app_quote_new', methods: ['POST'], requirements: ['id' => '\d+'])]
     #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
     public function new(Project $project, Request $request, EntityManagerInterface $entityManager): Response
@@ -60,7 +62,7 @@ final class QuoteController extends AbstractController
             }
         }
 
-        $user = $this->currentUser();
+        $user = $this->currentArtisan();
         $line = new QuoteLine();
         $form = $this->createForm(QuoteLineType::class, $line, [
             'project' => $project,
@@ -335,7 +337,7 @@ final class QuoteController extends AbstractController
             foreach ($line->getMaterialsSnapshot() as $item) {
                 $name = (string) ($item['name'] ?? '');
                 $unit = (string) ($item['unit'] ?? '');
-                $key = $name . '|' . $unit;
+                $key = $name.'|'.$unit;
 
                 if (!isset($aggregated[$key])) {
                     $aggregated[$key] = [
@@ -360,23 +362,12 @@ final class QuoteController extends AbstractController
         FormView $form,
         ?float $hourlyRate,
         int $statusCode = Response::HTTP_OK,
-    ): Response
-    {
+    ): Response {
         return $this->render('home/quote_show.html.twig', [
             'quote' => $quote,
             'lineForm' => $form,
             'hourlyRate' => $hourlyRate,
         ], new Response(status: $statusCode));
-    }
-
-    private function currentUser(): User
-    {
-        $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException();
-        }
-
-        return $user;
     }
 
     private function hasLegalCompanyDetails(?Company $company): bool

@@ -31,6 +31,7 @@
         {% else %}
             <p class="list-results-count">{{ projects|length }} {{ (projects|length == 1 ? 'chantier' : 'chantiers')|trans }}</p>
             <div class="project-list">{% for project in projects %}<a class="project-row project-row-{{ project.status }}" href="{{ path('app_project_show', {id: project.id}) }}"><span class="project-row-icon">⌂</span><span class="project-row-copy"><strong>{{ project.name }}</strong><small>{{ project.client.fullName }}{% if project.client.address %} · {{ project.client.address }}{% endif %}</small></span><span class="project-status project-status-{{ project.status }}">{{ (project.status == 'completed' ? 'Terminé' : (project.status == 'sent' ? 'Envoyé' : (project.status == 'in_progress' ? 'En préparation' : 'Brouillon')))|trans }}</span><span class="project-row-arrow">→</span></a>{% endfor %}</div>
+            {% include 'components/pagination.html.twig' with {route: 'app_projects', page: page, pageCount: pageCount, pageParameter: 'page'} only %}
         {% endif %}
     </div></main>
 </div>

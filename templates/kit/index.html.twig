@@ -37,6 +37,7 @@
                         </article>
                     {% endfor %}
                 </div>
+                {% include 'components/pagination.html.twig' with {route: 'app_kits', page: materialsPage, pageCount: materialsPageCount, pageParameter: 'materialsPage'} only %}
             {% endif %}
         </details>
         <details class="collapsible-section" open>
@@ -111,6 +112,7 @@
                     </article>
                 {% endfor %}
             </div>
+            {% include 'components/pagination.html.twig' with {route: 'app_kits', page: kitsPage, pageCount: kitsPageCount, pageParameter: 'kitsPage'} only %}
         {% endif %}
         </details>
     </div></main>

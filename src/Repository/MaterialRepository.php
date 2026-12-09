@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Material;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -18,14 +19,16 @@ class MaterialRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Material[]
+     * @return Paginator<Material>
      */
-    public function findByUserAndSearch(User $user, string $search = ''): array
+    public function findByUserAndSearch(User $user, string $search = '', int $page = 1, int $pageSize = 20): Paginator
     {
         $qb = $this->createQueryBuilder('m')
             ->andWhere('m.user = :user')
             ->setParameter('user', $user)
-            ->orderBy('m.name', 'ASC');
+            ->orderBy('m.name', 'ASC')
+            ->setFirstResult((max(1, $page) - 1) * $pageSize)
+            ->setMaxResults($pageSize);
 
         if ('' !== $search) {
             $qb
@@ -33,6 +36,6 @@ class MaterialRepository extends ServiceEntityRepository
                 ->setParameter('search', '%'.$search.'%');
         }
 
-        return $qb->getQuery()->getResult();
+        return new Paginator($qb->getQuery());
     }
 }

@@ -2,10 +2,10 @@
 
 namespace App\Controller;
 
+use App\Controller\Trait\UserContextTrait;
 use App\Entity\Measurement;
 use App\Entity\Photo;
 use App\Entity\Project;
-use App\Entity\User;
 use App\Form\MeasurementType;
 use App\Form\PhotoUploadType;
 use App\Form\ProjectType;
@@ -26,7 +26,10 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 #[IsGranted('ROLE_USER')]
 final class ProjectController extends AbstractController
 {
+    use UserContextTrait;
+
     private const PROJECT_STATUSES = ['draft', 'in_progress', 'sent', 'completed'];
+    private const PAGE_SIZE = 20;
 
     #[Route('/chantiers', name: 'app_projects', methods: ['GET'])]
     public function index(Request $request, ProjectRepository $projectRepository): Response
@@ -42,8 +45,18 @@ final class ProjectController extends AbstractController
             throw $this->createNotFoundException('Cet état de chantier n’existe pas.');
         }
 
+        $page = max(1, $request->query->getInt('page', 1));
+        $projects = $projectRepository->findByCompanyAndFilters($user->getCompany(), $status, $search, $page, self::PAGE_SIZE);
+        $pageCount = max(1, (int) ceil(count($projects) / self::PAGE_SIZE));
+        if ($page > $pageCount) {
+            $page = $pageCount;
+            $projects = $projectRepository->findByCompanyAndFilters($user->getCompany(), $status, $search, $page, self::PAGE_SIZE);
+        }
+
         return $this->render('home/project_index.html.twig', [
-            'projects' => $projectRepository->findByCompanyAndFilters($user->getCompany(), $status, $search),
+            'projects' => $projects,
+            'page' => $page,
+            'pageCount' => $pageCount,
             'search' => $search,
             'status' => $status,
         ]);
@@ -366,15 +379,5 @@ final class ProjectController extends AbstractController
         $this->addFlash('success', 'La photo a bien été supprimée.');
 
         return $this->redirectToRoute('app_project_show', ['id' => $project->getId()]);
-    }
-
-    private function currentUserWithCompany(): User
-    {
-        $user = $this->getUser();
-        if (!$user instanceof User || null === $user->getCompany()) {
-            throw $this->createAccessDeniedException();
-        }
-
-        return $user;
     }
 }

@@ -2,10 +2,10 @@
 
 namespace App\Controller;
 
+use App\Controller\Trait\UserContextTrait;
 use App\Entity\Kit;
 use App\Entity\KitMaterial;
 use App\Entity\Material;
-use App\Entity\User;
 use App\Form\KitMaterialType;
 use App\Form\KitType;
 use App\Form\MaterialType;
@@ -24,6 +24,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class KitController extends AbstractController
 {
+    use UserContextTrait;
+
+    private const PAGE_SIZE = 20;
+
     #[Route('/kits', name: 'app_kits', methods: ['GET'])]
     public function index(
         Request $request,
@@ -32,9 +36,21 @@ final class KitController extends AbstractController
     ): Response {
         $user = $this->currentArtisan();
         $search = trim($request->query->getString('q'));
+        $materialsPage = max(1, $request->query->getInt('materialsPage', 1));
+        $kitsPage = max(1, $request->query->getInt('kitsPage', 1));
 
-        $materials = $materialRepository->findByUserAndSearch($user, $search);
-        $kits = $kitRepository->findByUserAndSearch($user, $search);
+        $materials = $materialRepository->findByUserAndSearch($user, $search, $materialsPage, self::PAGE_SIZE);
+        $kits = $kitRepository->findByUserAndSearch($user, $search, $kitsPage, self::PAGE_SIZE);
+        $materialsPageCount = max(1, (int) ceil(count($materials) / self::PAGE_SIZE));
+        $kitsPageCount = max(1, (int) ceil(count($kits) / self::PAGE_SIZE));
+        if ($materialsPage > $materialsPageCount) {
+            $materialsPage = $materialsPageCount;
+            $materials = $materialRepository->findByUserAndSearch($user, $search, $materialsPage, self::PAGE_SIZE);
+        }
+        if ($kitsPage > $kitsPageCount) {
+            $kitsPage = $kitsPageCount;
+            $kits = $kitRepository->findByUserAndSearch($user, $search, $kitsPage, self::PAGE_SIZE);
+        }
         $kitMaterials = [];
         foreach ($kits as $kit) {
             $kitMaterials[$kit->getId()] = $kit->getKitMaterials()->filter(
@@ -72,9 +88,13 @@ final class KitController extends AbstractController
             'kits' => $kits,
             'kitMaterials' => $kitMaterials,
             'kitCosts' => $kitCosts,
-            'materials' => $materialsQuery->getQuery()->getResult(),
+            'materials' => $materials,
             'user' => $user,
             'search' => $search,
+            'materialsPage' => $materialsPage,
+            'materialsPageCount' => $materialsPageCount,
+            'kitsPage' => $kitsPage,
+            'kitsPageCount' => $kitsPageCount,
         ]);
     }
 
@@ -179,15 +199,5 @@ final class KitController extends AbstractController
             'relatedPath' => $this->generateUrl('app_kit_material_new'),
             'relatedLabel' => 'Créer un matériau',
         ]);
-    }
-
-    private function currentArtisan(): User
-    {
-        $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw $this->createAccessDeniedException();
-        }
-
-        return $user;
     }
 }

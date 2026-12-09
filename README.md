@@ -274,6 +274,19 @@ Les tests vérifient l'accès aux pages privées et le parcours principal :
 inscription, connexion, profil, client, chantier, zone, photo, prise de cote,
 calcul de surface et filtre des chantiers terminés.
 
+### Analyse statique et formatage PHP
+
+Les contrôles suivants sont disponibles dans le conteneur :
+
+```bash
+docker compose exec php composer analyse
+docker compose exec php composer cs-check
+docker compose exec php composer cs-fix
+```
+
+PHPStan inclut les extensions Symfony et Doctrine pour analyser les types et
+valider les requêtes DQL. PHP-CS-Fixer applique les règles Symfony du projet.
+
 ### Création de code
 
 Les nouveaux éléments Symfony doivent être générés avec MakerBundle :

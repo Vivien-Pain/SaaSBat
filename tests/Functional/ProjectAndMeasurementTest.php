@@ -82,6 +82,34 @@ final class ProjectAndMeasurementTest extends AbstractWebTestCase
         self::assertCount(5, $this->client->getCrawler()->filter('.project-row'));
     }
 
+    public function testClientAndProjectListsArePaginated(): void
+    {
+        [$company, $user] = $this->createArtisan('pagination@example.test', 'Entreprise Pagination', 'Pagination Test');
+        for ($index = 1; $index <= 21; ++$index) {
+            $client = (new ProjectClient())
+                ->setFullName(sprintf('Client %02d', $index))
+                ->setCompany($company);
+            $project = (new Project())
+                ->setName(sprintf('Projet %02d', $index))
+                ->setClient($client);
+            $this->persistAndFlush($client, $project);
+        }
+
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', '/clients?q=client&page=2');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $this->client->getCrawler()->filter('.client-card'));
+        self::assertSelectorTextContains('.client-card', 'Client 21');
+        self::assertSelectorTextContains('.pagination', '2 / 2');
+
+        $this->client->request('GET', '/chantiers?status=all&page=2');
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $this->client->getCrawler()->filter('.project-row'));
+        self::assertSelectorTextContains('.project-row', 'Projet 01');
+        self::assertSelectorTextContains('.pagination', '2 / 2');
+    }
+
     public function testImperialMeasurementInputIsStoredInMetricAndDisplayedInImperial(): void
     {
         [$company, $user] = $this->createArtisan('imperial@example.test', 'Empresa de prueba', 'Medición');
@@ -201,6 +229,36 @@ final class ProjectAndMeasurementTest extends AbstractWebTestCase
         self::assertNull($this->entityManager->getRepository(Measurement::class)->findOneBy(['name' => 'Cote hors norme']));
     }
 
+    public function testMeasurementRejectsNonNumericDimensions(): void
+    {
+        [$company, $user] = $this->createArtisan('invalid-measurement@example.test', 'Entreprise Mesure', 'Mesure Test');
+        $projectClient = (new ProjectClient())->setFullName('Client Mesure')->setCompany($company);
+        $project = (new Project())->setName('Chantier Mesure')->setClient($projectClient);
+        $zone = (new Zone())->setName('Salon');
+        $project->addZone($zone);
+        $this->persistAndFlush($projectClient, $project, $zone);
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', sprintf('/chantiers/%d/cotes', $project->getId()));
+        $token = $this->client->getCrawler()->filter('input[name="measurement[_token]"]')->attr('value');
+        $this->client->request('POST', sprintf('/chantiers/%d/cotes/nouvelle', $project->getId()), [
+            'measurement' => [
+                'name' => 'Cote invalide',
+                'wallType' => 'mur_cloison',
+                'supportCondition' => 'bon',
+                'surfaceCategory' => Measurement::CATEGORY_VERTICAL,
+                'width' => 'pas-un-nombre',
+                'height' => '3',
+                'specificities' => '',
+                '_token' => $token,
+            ],
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('#measurement_width[aria-invalid="true"]');
+        self::assertNull($this->entityManager->getRepository(Measurement::class)->findOneBy(['name' => 'Cote invalide']));
+    }
+
     public function testMeasurementPhotoChoicesAreLimitedToTheProject(): void
     {
         [$company, $user] = $this->createArtisan('photos@example.test', 'Entreprise Photos', 'Photos Test');
@@ -269,6 +327,8 @@ final class ProjectAndMeasurementTest extends AbstractWebTestCase
 
         $clientA = (new ProjectClient())->setFullName('Client Alpha')->setCompany($companyA);
         $projectA = (new Project())->setName('Chantier confidentiel')->setClient($clientA);
+        $photoA = (new Photo())->setFilePath('photo-confidentielle.png');
+        $projectA->addPhoto($photoA);
         $zoneA = (new Zone())->setName('Cuisine');
         $measurementA = (new Measurement())
             ->setName('Mur cuisine')
@@ -281,7 +341,7 @@ final class ProjectAndMeasurementTest extends AbstractWebTestCase
 
         $zoneA->addMeasurement($measurementA);
         $projectA->addZone($zoneA);
-        $this->persistAndFlush($clientA, $projectA, $zoneA, $measurementA);
+        $this->persistAndFlush($clientA, $projectA, $photoA, $zoneA, $measurementA);
 
         $this->client->loginUser($artisanB);
         $this->client->request('GET', sprintf('/chantiers/%d', $projectA->getId()));
@@ -294,6 +354,12 @@ final class ProjectAndMeasurementTest extends AbstractWebTestCase
         self::assertResponseStatusCodeSame(403);
 
         $this->client->request('POST', sprintf('/chantiers/%d/zones/%d/supprimer', $projectA->getId(), $zoneA->getId()));
+        self::assertResponseStatusCodeSame(403);
+
+        $this->client->request('GET', sprintf('/chantiers/%d/photos/%d', $projectA->getId(), $photoA->getId()));
+        self::assertResponseStatusCodeSame(403);
+
+        $this->client->request('POST', sprintf('/chantiers/%d/photos/%d/supprimer', $projectA->getId(), $photoA->getId()));
         self::assertResponseStatusCodeSame(403);
 
         $this->client->loginUser($artisanA);
@@ -426,7 +492,12 @@ final class ProjectAndMeasurementTest extends AbstractWebTestCase
             self::assertSelectorExists('.photo-gallery img');
             $photoUrl = $this->client->getCrawler()->filter('.photo-gallery img')->attr('src');
             self::assertNotNull($photoUrl);
-            $storedPhoto = dirname(__DIR__, 2).'/public'.$photoUrl;
+            $this->client->request('GET', $photoUrl);
+            self::assertResponseIsSuccessful();
+            $photo = $this->entityManager->getRepository(Photo::class)->find((int) basename($photoUrl));
+            self::assertInstanceOf(Photo::class, $photo);
+            $photosDirectory = (string) $this->client->getContainer()->getParameter('photos_directory');
+            $storedPhoto = rtrim($photosDirectory, '/').'/'.basename((string) $photo->getFilePath());
             self::assertFileExists($storedPhoto);
         } finally {
             if (null !== $storedPhoto && is_file($storedPhoto) && !unlink($storedPhoto)) {

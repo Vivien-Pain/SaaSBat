@@ -72,6 +72,7 @@ class Measurement
     public function setZone(?Zone $zone): static
     {
         $this->zone = $zone;
+
         return $this;
     }
 
@@ -83,6 +84,7 @@ class Measurement
     public function setPhoto(?Photo $photo): static
     {
         $this->photo = $photo;
+
         return $this;
     }
 
@@ -94,6 +96,7 @@ class Measurement
     public function setName(string $name): static
     {
         $this->name = $name;
+
         return $this;
     }
 
@@ -106,6 +109,7 @@ class Measurement
     {
         $this->surfaceCategory = $surfaceCategory;
         $this->computeArea();
+
         return $this;
     }
 
@@ -117,6 +121,7 @@ class Measurement
     public function setWallType(?string $wallType): static
     {
         $this->wallType = $wallType;
+
         return $this;
     }
 
@@ -128,6 +133,7 @@ class Measurement
     public function setSupportCondition(?string $supportCondition): static
     {
         $this->supportCondition = $supportCondition;
+
         return $this;
     }
 
@@ -139,6 +145,7 @@ class Measurement
     public function setSpecificities(?string $specificities): static
     {
         $this->specificities = $specificities;
+
         return $this;
     }
 
@@ -151,6 +158,7 @@ class Measurement
     {
         $this->width = $width;
         $this->computeArea();
+
         return $this;
     }
 
@@ -163,6 +171,7 @@ class Measurement
     {
         $this->height = $height;
         $this->computeArea();
+
         return $this;
     }
 
@@ -175,6 +184,7 @@ class Measurement
     {
         $this->length = $length;
         $this->computeArea();
+
         return $this;
     }
 
@@ -186,6 +196,7 @@ class Measurement
     public function setCalculatedArea(float $calculatedArea): static
     {
         $this->calculatedArea = $calculatedArea;
+
         return $this;
     }
 
