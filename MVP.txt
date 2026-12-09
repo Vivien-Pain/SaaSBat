@@ -5,14 +5,14 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 ## MVP
 
 - [x] Inscription et connexion : création du compte pour le responsable.
-- [~] Profil entreprise : l'écran permet de modifier la raison sociale, le SIRET (14 chiffres) et l'adresse, avec champs obligatoires. Le contrôle bloquant avant génération reste à raccorder au futur module de devis.
+- [x] Profil entreprise : l'écran permet de modifier la raison sociale, le SIRET (14 chiffres) et l'adresse, avec champs obligatoires. La génération du PDF est bloquée tant que ces informations ne sont pas valides.
 - [x] Préférences utilisateur : langue d'interface (fr/en/es) et système d'unités (métrique/impérial) indépendants.
 - [x] Unités normalisées : unités techniques au catalogue, libellés traduits, conversions d'affichage; les cotes restent stockées en métrique.
 - [x] Dossier chantier : clients, chantiers, zones et photos sont gérés. Les cotes sont rattachées aux zones.
 - [x] Saisie détaillée des cotes : formulaire par zone, dimensions, type de surface, état du support, calcul de surface et rattachement optionnel à une photo du chantier.
-- [~] Système d'ouvrages (Kits) : chaque artisan possède son propre catalogue de kits et de matériaux, même lorsque plusieurs comptes sont rattachés à la même entreprise. Temps de pose et quantités stockés par m², convertis à l'affichage selon le système préféré. Une estimation du coût par surface (matériaux + pose si le taux horaire est renseigné) est affichée au catalogue. Le rattachement d'un kit à une cote reste à faire.
-- [~] Génération des calculs : le coût estimé par m² est calculé à partir de la composition du kit et du taux horaire de l'entreprise. Le calcul des quantités et des totaux pour une cote surfacique reste à relier au futur devis. Les cotes linéaires sont exclues des calculs pour le moment.
-- [ ] Devis PDF détaillé : créer Quote et QuoteLine, vérifier la présence du profil entreprise, puis générer le PDF avec les informations légales, le client, le détail et le total.
+- [x] Système d'ouvrages (Kits) : chaque artisan possède son propre catalogue de kits et de matériaux. Temps de pose et quantités stockés par m², convertis à l'affichage selon le système préféré. Une estimation du coût par surface (matériaux + pose si le taux horaire est renseigné) est affichée au catalogue.
+- [x] Génération des calculs surfaciques : les lignes de devis associent une cote et un kit de l'artisan; les quantités de matériaux, le coût de pose, les prix et les totaux sont calculés. Les prix et la composition des matériaux sont figés dans le devis. Les cotes linéaires restent exclues.
+- [x] Devis PDF détaillé : création et gestion de devis brouillons depuis un chantier, suppression des lignes, passage manuel au statut envoyé et téléchargement PDF. Le document inclut les informations légales, le client, les lignes, les totaux HT/TVA/TTC et les détails des matériaux. Le taux de TVA est saisi explicitement sur chaque ligne, sans taux par défaut.
 
 ## Recherche et filtres
 
@@ -28,7 +28,7 @@ Légende : [x] terminé · [~] commencé/partiel · [ ] à faire
 
 ## Prochaine étape recommandée
 
-1. Rattacher les kits aux cotes surfaciques et calculer les quantités totales de matériaux et de main-d’œuvre.
-2. Créer les devis et leurs lignes; définir la règle de TVA avant le calcul HT/TTC.
-3. Générer le PDF avec les informations légales, le détail des lignes et les totaux.
+1. Faire valider le parcours devis par un artisan sur des données réelles : profil entreprise, unités, calculs, taux de TVA, PDF et statut envoyé.
+2. Corriger les retours bloquants et compléter les règles métier manquantes avant de considérer le MVP prêt à déployer.
+3. Après validation du MVP, reprendre le N.T.H. en commençant par le bon de commande séparé, généré à partir des quantités d'un devis.
 

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { margin: 18mm 16mm; }
+        body { color: #202a35; font: 10pt "DejaVu Sans", sans-serif; line-height: 1.45; }
+        h1 { margin: 0 0 4mm; font-size: 22pt; }
+        h2 { margin: 0 0 3mm; font-size: 12pt; }
+        p { margin: 1mm 0; }
+        .header, .parties { margin-bottom: 10mm; }
+        .header { border-bottom: 2px solid #244c70; padding-bottom: 5mm; }
+        .reference { color: #526476; font-size: 10pt; }
+        .parties { width: 100%; }
+        .party { display: inline-block; vertical-align: top; width: 48%; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border-bottom: 1px solid #d5dce3; padding: 3mm 2mm; text-align: left; vertical-align: top; }
+        th { background: #f0f3f6; }
+        .number { text-align: right; white-space: nowrap; }
+        .materials { color: #526476; font-size: 8pt; margin-top: 2mm; }
+        .totals { margin: 8mm 0 0 auto; width: 48%; }
+        .totals td { border: 0; padding: 1mm; }
+        .grand-total { border-top: 2px solid #244c70 !important; font-size: 12pt; }
+        .legal { border-top: 1px solid #d5dce3; color: #526476; font-size: 8pt; margin-top: 15mm; padding-top: 4mm; }
+        thead { display: table-header-group; }
+        tr { page-break-inside: avoid; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>{{ 'Devis'|trans }}</h1>
+        <p class="reference">{{ quote.reference }} · {{ quote.createdAt|date('d/m/Y') }}</p>
+    </header>
+    <section class="parties">
+        <div class="party">
+            <h2>{{ company.name }}</h2>
+            <p>{{ company.address|nl2br }}</p>
+            <p>{{ 'SIRET'|trans }} : {{ company.siret }}</p>
+        </div>
+        <div class="party">
+            <h2>{{ 'Client'|trans }}</h2>
+            <p>{{ client.fullName }}</p>
+            {% if client.address %}<p>{{ client.address|nl2br }}</p>{% endif %}
+            {% if client.email %}<p>{{ client.email }}</p>{% endif %}
+            {% if client.phone %}<p>{{ client.phone }}</p>{% endif %}
+            <p>{{ 'Chantier'|trans }} : {{ quote.project.name }}</p>
+        </div>
+    </section>
+    <table>
+        <thead>
+            <tr>
+                <th>{{ 'Désignation et détail'|trans }}</th>
+                <th class="number">{{ 'Surface'|trans }}</th>
+                <th class="number">{{ 'Prix unitaire HT'|trans }}</th>
+                <th class="number">{{ 'Total HT'|trans }}</th>
+                <th class="number">{{ 'TVA'|trans }}</th>
+                <th class="number">{{ 'Total TTC'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in quote.quoteLines %}
+                <tr>
+                    <td>
+                        <strong>{{ line.clientLabel }}</strong>
+                        {% if line.materialsSnapshot is not empty %}
+                            <div class="materials">
+                                {{ 'Matériaux'|trans }} :
+                                {% for item in line.materialsSnapshot %}
+                                    {{ item.name }} ({{ item.quantity|localized_number(app.request.locale, 2) }} {{ unit_symbol(item.unit, 'metric') }})
+                                    {% if not loop.last %}; {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="materials">{{ 'Main-d’œuvre'|trans }} : {{ line.laborHours|localized_number(app.request.locale, 2) }} h · {{ line.laborCost|localized_currency(app.request.locale) }}</div>
+                    </td>
+                    <td class="number">{{ line.quantity|localized_number(app.request.locale, 2) }} m²</td>
+                    <td class="number">{{ line.unitPrice|localized_currency(app.request.locale) }} / m²</td>
+                    <td class="number">{{ line.totalPrice|localized_currency(app.request.locale) }}</td>
+                    <td class="number">{{ line.vatRate }} %<br>{{ line.vatAmount|localized_currency(app.request.locale) }}</td>
+                    <td class="number">{{ line.totalTtc|localized_currency(app.request.locale) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <table class="totals">
+        <tbody>
+            <tr><td>{{ 'Total HT'|trans }}</td><td class="number">{{ quote.totalHt|localized_currency(app.request.locale) }}</td></tr>
+            <tr><td>{{ 'Total TVA'|trans }}</td><td class="number">{{ quote.totalVat|localized_currency(app.request.locale) }}</td></tr>
+            <tr class="grand-total"><td><strong>{{ 'Total TTC'|trans }}</strong></td><td class="number"><strong>{{ quote.totalTtc|localized_currency(app.request.locale) }}</strong></td></tr>
+        </tbody>
+    </table>
+    <footer class="legal">{{ 'Taux de TVA saisi par l’entreprise pour chaque ligne du devis.'|trans }}</footer>
+</body>
+</html>

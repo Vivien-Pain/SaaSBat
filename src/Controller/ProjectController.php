@@ -11,6 +11,7 @@ use App\Form\PhotoUploadType;
 use App\Form\ProjectType;
 use App\Form\ZoneType;
 use App\Repository\ProjectRepository;
+use App\Repository\QuoteRepository;
 use App\Security\Voter\ProjectVoter;
 use App\Service\UnitCatalog;
 use Doctrine\ORM\EntityManagerInterface;
@@ -70,10 +71,11 @@ final class ProjectController extends AbstractController
 
     #[Route('/chantiers/{id}', name: 'app_project_show', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[IsGranted(ProjectVoter::VIEW, subject: 'project')]
-    public function show(Project $project): Response
+    public function show(Project $project, QuoteRepository $quoteRepository): Response
     {
         return $this->render('home/project_show.html.twig', [
             'project' => $project,
+            'quotes' => $quoteRepository->findBy(['project' => $project], ['createdAt' => 'DESC']),
             'zoneForm' => $this->createForm(ZoneType::class, null, [
                 'action' => $this->generateUrl('app_project_zone_new', ['id' => $project->getId()]),
             ])->createView(),

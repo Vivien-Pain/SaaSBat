@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ quote.reference }} - SpeedBat{% endblock %}
+{% block body %}
+<div class="app-shell">
+    {{ component('Sidebar') }}
+    <main class="form-page"><div class="form-container">
+        <a class="back-link" href="{{ path('app_project_show', {id: quote.project.id}) }}">{{ '← Retour au chantier'|trans }}</a>
+        {% for message in app.flashes('success') %}<p class="flash-success">{{ message|trans }}</p>{% endfor %}
+        {% for message in app.flashes('error') %}<p class="form-errors">{{ message|trans }}</p>{% endfor %}
+        <header class="form-heading">
+            <p class="eyebrow">{{ 'Devis'|trans }}</p>
+            <h1>{{ quote.reference }}</h1>
+            <p>{{ quote.project.name }} · {{ quote.project.client.fullName }}</p>
+            <p class="project-current-status">{{ (quote.status == 'sent' ? 'Envoyé' : 'Brouillon')|trans }}</p>
+        </header>
+
+        <section class="form-card">
+            <div class="card-heading">
+                <div><p class="eyebrow">{{ 'Récapitulatif'|trans }}</p><h2>{{ 'Lignes du devis'|trans }}</h2></div>
+                <a class="button-secondary" href="{{ path('app_quote_pdf', {id: quote.id}) }}">{{ 'Télécharger le PDF'|trans }}</a>
+            </div>
+            {% if quote.quoteLines is empty %}
+                <p>{{ 'Ajoutez une cote surfacique et un kit pour chiffrer ce devis.'|trans }}</p>
+            {% else %}
+                <div class="quote-lines">
+                    {% for line in quote.quoteLines %}
+                        <article class="quote-line">
+                            <h3>{{ line.clientLabel }}</h3>
+                            <p>{{ 'Quantité'|trans }} : {{ line.quantity|localized_number(app.request.locale, 2) }} m² × {{ line.unitPrice|localized_currency(app.request.locale) }} / m²</p>
+                            <p>{{ 'Main-d’œuvre'|trans }} : {{ line.laborHours|localized_number(app.request.locale, 2) }} h · {{ line.laborCost|localized_currency(app.request.locale) }}</p>
+                            {% if line.materialsSnapshot is not empty %}
+                                <details>
+                                    <summary>{{ 'Détail des matériaux'|trans }}</summary>
+                                    <ul>
+                                        {% for item in line.materialsSnapshot %}
+                                            <li>{{ item.name }} — {{ item.quantity|localized_number(app.request.locale, 2) }} {{ unit_symbol(item.unit, 'metric') }} · {{ item.total|localized_currency(app.request.locale) }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </details>
+                            {% endif %}
+                            <p>{{ 'Total HT'|trans }} : {{ line.totalPrice|localized_currency(app.request.locale) }} · {{ 'TVA'|trans }} {{ line.vatRate }} % : {{ line.vatAmount|localized_currency(app.request.locale) }} · <strong>{{ 'Total TTC'|trans }} : {{ line.totalTtc|localized_currency(app.request.locale) }}</strong></p>
+                            {% if quote.isDraft %}
+                                <form method="post" action="{{ path('app_quote_line_delete', {id: quote.id, lineId: line.id}) }}" onsubmit="return confirm('{{ 'Supprimer cette ligne ?'|trans }}');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_quote_line_' ~ line.id) }}">
+                                    <button class="button-link-danger" type="submit">{{ 'Supprimer'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+                <dl class="quote-totals">
+                    <div><dt>{{ 'Total HT'|trans }}</dt><dd>{{ quote.totalHt|localized_currency(app.request.locale) }}</dd></div>
+                    <div><dt>{{ 'Total TVA'|trans }}</dt><dd>{{ quote.totalVat|localized_currency(app.request.locale) }}</dd></div>
+                    <div><dt><strong>{{ 'Total TTC'|trans }}</strong></dt><dd><strong>{{ quote.totalTtc|localized_currency(app.request.locale) }}</strong></dd></div>
+                </dl>
+            {% endif %}
+        </section>
+
+        {% if quote.isDraft %}
+            {% if hourlyRate is null %}
+                <section class="form-card">
+                    <p>{{ 'Renseignez le taux horaire de votre entreprise pour ajouter des lignes.'|trans }}</p>
+                    <a class="button-primary" href="{{ path('app_profile') }}">{{ 'Compléter mon profil'|trans }}</a>
+                </section>
+            {% else %}
+                <section class="form-card">
+                    <div class="card-heading"><div><p class="eyebrow">{{ 'Calcul automatique'|trans }}</p><h2>{{ 'Ajouter une ligne'|trans }}</h2></div></div>
+                    {% if lineForm.measurement.vars.choices is empty %}
+                        <p>{{ 'Ajoutez une cote surfacique au chantier avant de créer une ligne.'|trans }}</p>
+                    {% else %}
+                        {{ form_start(lineForm) }}
+                            {{ component('form_field', {field: lineForm.measurement}) }}
+                            {{ component('form_field', {field: lineForm.kit}) }}
+                            {{ component('form_field', {field: lineForm.clientLabel}) }}
+                            {{ component('form_field', {field: lineForm.vatRate}) }}
+                            <p>{{ 'Les quantités et prix sont enregistrés dans le devis et ne changeront pas si le catalogue évolue.'|trans }}</p>
+                            <button class="button-primary" type="submit">{{ 'Ajouter la ligne'|trans }}</button>
+                        {{ form_end(lineForm) }}
+                    {% endif %}
+                </section>
+            {% endif %}
+            {% if quote.quoteLines is not empty %}
+                <form method="post" action="{{ path('app_quote_mark_sent', {id: quote.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('mark_quote_sent_' ~ quote.id) }}">
+                    <button class="button-secondary" type="submit">{{ 'Marquer comme envoyé'|trans }}</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div></main>
+</div>
+{% endblock %}

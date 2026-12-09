@@ -24,6 +24,30 @@
             </form>
         </section>
         <a class="button-primary project-measurements-link" href="{{ path('app_project_measurements', {id: project.id}) }}">{{ 'Saisir les cotes →'|trans }}</a>
+        <section class="project-quotes">
+            <div class="card-heading">
+                <div><p class="eyebrow">{{ 'Chiffrage'|trans }}</p><h2>{{ 'Devis'|trans }}</h2></div>
+                <form method="post" action="{{ path('app_quote_new', {id: project.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('create_quote_' ~ project.id) }}">
+                    <button class="button-primary" type="submit">{{ 'Créer un devis'|trans }}</button>
+                </form>
+            </div>
+            {% if quotes is empty %}
+                <p>{{ 'Aucun devis pour ce chantier.'|trans }}</p>
+            {% else %}
+                <ul class="project-quote-list">
+                    {% for quote in quotes %}
+                        <li>
+                            <a href="{{ path('app_quote_show', {id: quote.id}) }}">
+                                <strong>{{ quote.reference }}</strong>
+                                <span>{{ (quote.status == 'sent' ? 'Envoyé' : 'Brouillon')|trans }}</span>
+                                <span>{{ quote.totalTtc|localized_currency(app.request.locale) }} {{ 'TTC'|trans }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
         <div class="project-info-banner"><span>ⓘ</span> {{ 'Organisez les cotes par zone (intérieure ou extérieure). Surface = largeur × hauteur.'|trans }}</div>
         <div class="project-detail-grid">
         <aside class="zone-panel">
